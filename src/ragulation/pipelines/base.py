@@ -7,11 +7,16 @@ from typing import Protocol, runtime_checkable
 
 from pydantic import BaseModel, Field
 
+from ragulation.ingest.models import UnitId
+
 
 class Citation(BaseModel):
-    """A pointer to a regulation unit, e.g. `AIA.Art6.2` or `GDPR.Art4.1`."""
+    """A pointer to a regulation unit, e.g. `AIA.Art6.2` or `GDPR.Art4.1`.
 
-    unit_id: str
+    `UnitId` rejects anything that doesn't follow the Unit ID grammar (ADR 0001).
+    """
+
+    unit_id: UnitId
     quote: str | None = None
 
 
