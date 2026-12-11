@@ -28,6 +28,8 @@ uv run ragulation ingest fetch
 uv run ragulation ingest build      # "2565 units, 1924 edges (1844 resolved)"
 ```
 
+The Makefile wraps these as `make fetch` and `make corpus`, like `npm run` scripts in `package.json`. The `make` targets are shortcuts; the CLI is the real interface, and it is what you call when you need options or run it from another tool.
+
 ---
 
 ## 2. The files

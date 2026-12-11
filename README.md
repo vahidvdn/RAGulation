@@ -23,6 +23,8 @@ make install            # uv sync
 cp .env.example .env    # then add credentials: `ant auth login` or ANTHROPIC_API_KEY
 make up                 # starts Qdrant + Neo4j
 make check              # lint + typecheck + tests
+make fetch              # download the AI Act + GDPR into data/raw/
+make corpus             # parse them into data/processed/
 uv run ragulation --help
 ```
 
