@@ -208,7 +208,7 @@ Run the tests with `make test`, or `uv run pytest -v` for verbose output.
 - **`.pre-commit-config.yaml`**: like Husky. After a one-time `uv run pre-commit install`, every `git commit` runs ruff and mypy first.
 - **`.github/workflows/ci.yml`** runs lint, type checks and tests on every push and PR. A second job checks that the databases start.
 - **`CLAUDE.md`**: instructions for AI coding agents working in this repo.
-- **`.claude/skills/` + `skills-lock.json`**: Matt Pocock's agent skills, installed for this repo.
+- **`.claude/skills/` + `skills-lock.json`**: the agent skills this repo's workflow uses (triage, grilling, TDD, review, PRs), copied from [Matt Pocock's skills](https://github.com/mattpocock/skills) under the MIT license in `.claude/skills/LICENSE`. `skills-lock.json` pins the upstream commit, like `package-lock.json`.
 
 ---
 
