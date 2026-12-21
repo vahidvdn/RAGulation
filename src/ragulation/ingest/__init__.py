@@ -1,1 +1,4 @@
-"""Corpus fetching, parsing and chunking (Phase 1)."""
+"""Corpus ingestion (Phase 1).
+
+Fetch the regulations, parse them into Units and find Cross-references.
+"""

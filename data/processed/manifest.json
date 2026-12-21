@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "regulation": "AIA",
+      "celex": "32024R1689",
+      "url": "https://publications.europa.eu/resource/celex/32024R1689",
+      "fetched_at": "2026-12-10T20:45:49+00:00",
+      "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+    },
+    {
+      "regulation": "GDPR",
+      "celex": "32016R0679",
+      "url": "https://publications.europa.eu/resource/celex/32016R0679",
+      "fetched_at": "2026-12-10T20:45:50+00:00",
+      "sha256": "962539af03738bf552319ff4ce42d69e5f95a576307c4dfed7bf87e81b646b9d"
+    }
+  ]
+}

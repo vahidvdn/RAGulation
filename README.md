@@ -23,6 +23,8 @@ make install            # uv sync
 cp .env.example .env    # then add credentials: `ant auth login` or ANTHROPIC_API_KEY
 make up                 # starts Qdrant + Neo4j
 make check              # lint + typecheck + tests
+make fetch              # download the AI Act + GDPR into data/raw/
+make corpus             # parse them into data/processed/
 uv run ragulation --help
 ```
 
@@ -32,7 +34,7 @@ uv run ragulation --help
 src/ragulation/
   config.py     # settings (RAGULATION_* env vars)
   llm.py        # provider-agnostic chat/embedding factories
-  ingest/       # EUR-Lex parsing + chunking         (Phase 1)
+  ingest/       # EUR-Lex parsing + cross-references (Phase 1)
   eval/         # gold set, metrics, runner          (Phase 2)
   pipelines/    # shared Pipeline protocol; classic/graph/agentic (Phases 3-5)
   app/          # Streamlit arena                    (Phase 6)

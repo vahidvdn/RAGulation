@@ -6,8 +6,11 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.29.0",
     "langchain>=1.0",
     "langchain-anthropic>=1.0",
+    "lxml>=6.2.1",
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
     "typer>=0.12",
