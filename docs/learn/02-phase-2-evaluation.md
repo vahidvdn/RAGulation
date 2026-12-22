@@ -1,6 +1,6 @@
 # Phase 2: Evaluation, explained
 
-Phase 2 builds the **exam** and the **grader** before any real pipeline exists. The exam is the **Gold set**: 50 questions with reference answers and the Units a correct answer must cite. The grader is the harness: it puts every question to a pipeline and scores each answer. Classic, Graph and Agentic RAG (Phases 3 to 5) all take this same exam, so their scores can be compared.
+Phase 2 builds the **exam** and the **grader** before any real pipeline exists. The exam is the **Gold set**: 50 questions with reference answers and the Units a correct answer must cite. The harness marks the exam: it puts every question to a pipeline and scores each answer. Classic, Graph and Agentic RAG (Phases 3 to 5) all take this same exam, so their scores can be compared.
 
 The words in bold are defined in [`GLOSSARY.md`](../../GLOSSARY.md) under "Evaluation". Two decisions have their own records: [ADR 0002](../adr/0002-citation-scoring.md) (why there are two citation scores) and [ADR 0003](../adr/0003-llm-generated-gold-set.md) (why an LLM writes the questions). Read those first.
 
@@ -114,11 +114,13 @@ with ThreadPoolExecutor(max_workers=10) as pool:
 - `pool.map(f, items)` is `Promise.all(items.map(f))` with that limit, and it returns results **in input order**.
 - Threads are fine here because the work is waiting on the network. Python's GIL only gets in the way of CPU-heavy threads.
 
-The near-duplicate check runs in the main thread, after results come back, because it needs the list of questions accepted so far.
+The near-duplicate check runs in the main thread, after results come back, because it needs the list of questions accepted so far (in every category).
+
+`pool.submit(f, ...)` starts one task and returns a `Future`, which is Python's `Promise`; `future.result()` waits for it like `await`.
 
 Seeds are shuffled with `random.Random(seed)`, so the same `--seed` picks the same seed Units. The LLM's wording still differs from run to run.
 
-Multi-hop and Cross-regulation seeds come from `edges.json`. There are only about 18 usable AIA → GDPR edges, so the generator fails clearly ("cross-regulation: only 7 of 10 questions passed the checks") rather than looping forever if too many drafts are rejected.
+Multi-hop and Cross-regulation seeds come from `edges.json`. A Multi-hop seed is one Cross-reference between two different Articles: two hops of text, which is the smallest "chain". There are only about 18 usable AIA → GDPR edges, so the generator fails clearly ("cross-regulation: only 7 of 10 questions passed the checks") rather than looping forever if too many drafts are rejected.
 
 ---
 
@@ -147,9 +149,10 @@ usage.input_tokens, usage.cost_usd
 
 - `track_usage` stores the tracker in a **`ContextVar`**, Python's version of Node's `AsyncLocalStorage`: each thread sees its own value. That's how 10 Judge threads each count their own tokens.
 - `@contextmanager` turns a generator into a `with` block: code before `yield` runs on entry, code in `finally` on exit.
-- The callback looks up the price in `PRICES_PER_MILLION`. A model missing from the table costs 0, so add new models there.
+- The callback records tokens per model; `UsageTracker.cost_usd` prices them with `PRICES_PER_MILLION`. A model missing from the table costs 0, so add new models there.
+- Thread pools don't inherit a `ContextVar`. The generator therefore submits each task with `copy_context().run(...)`, so drafting threads still report to the caller's tracker. A Phase 3 pipeline that uses its own threads must do the same, or use LangChain's `.batch()`, which already does.
 
-The harness also times each `answer()` call itself and overwrites `Usage.latency_s`. A pipeline can't under-report its own time.
+The harness also times each `answer()` call itself and overwrites the pipeline's `answer.usage` (tokens, cost and latency) with what it measured. A pipeline can't under-report its own time.
 
 ---
 
@@ -175,7 +178,7 @@ The model must reply with JSON matching the Pydantic model, which is then valida
 
 Rules worth knowing:
 
-- An exception in `pipeline.answer()` doesn't stop the Run. The row gets the error message and zeros, and the summary counts errors.
+- An exception in `pipeline.answer()` doesn't stop the Run. The row gets the error message and zeros, and the summary counts errors. A Judge failure is handled the same way: what couldn't be graded counts as 0.
 - Abstaining on an answerable question scores 0 on everything.
 - Unanswerable questions skip citation and Judge scores; they feed the **correct-abstention rate** (higher is better). Abstaining elsewhere feeds the **false-abstention rate** (lower is better).
 - The Judge's cost is reported separately and never counted against the pipeline.

@@ -22,6 +22,7 @@ import random
 import re
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import islice
@@ -255,6 +256,7 @@ def generate_gold(
 ) -> GoldSet:
     rng = random.Random(seed)
     questions: list[GoldQuestion] = []
+    accepted_so_far: list[str] = []  # every accepted question, for the near-duplicate check
 
     # One pool for the whole generation, like `p-limit(10)` shared by every category.
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
@@ -267,12 +269,13 @@ def generate_gold(
                 corpus,
                 drafter,
                 pool,
+                accepted_so_far,
                 max_attempts=target * max_attempts_per_question,
             )
             questions += [
-                _to_gold_question(f"{category}-{n:03d}", seed_, draft, corpus.units)
+                _to_gold_question(f"{category}-{n:03d}", question_seed, draft, corpus.units)
                 # `enumerate(..., start=1)` gives (1, item), (2, item), ...
-                for n, (seed_, draft) in enumerate(accepted, start=1)
+                for n, (question_seed, draft) in enumerate(accepted, start=1)
             ]
 
     return GoldSet(
@@ -291,12 +294,14 @@ def _fill_category(
     corpus: Corpus,
     drafter: Drafter,
     pool: ThreadPoolExecutor,
+    accepted_so_far: list[str],
     max_attempts: int,
 ) -> list[tuple[Seed, Draft]]:
     accepted: list[tuple[Seed, Draft]] = []
     attempts = 0
     while len(accepted) < target:
-        # Try as many seeds as we still need, all at once.
+        # Try as many seeds as we still need, all at once. `islice(it, n)` takes
+        # the next n items from an iterator, like a lazy `.slice(0, n)`.
         batch = list(islice(candidates, target - len(accepted)))
         if not batch or attempts >= max_attempts:
             raise GenerationError(
@@ -304,18 +309,24 @@ def _fill_category(
                 f"after {attempts} attempts."
             )
         attempts += len(batch)
-        for seed, draft in zip(
-            batch, pool.map(lambda s: _try(s, corpus, drafter), batch), strict=True
-        ):
+        # Each task runs in a copy of *this* thread's context, so the worker
+        # threads report token usage to the caller's `track_usage()` tracker.
+        # (A ContextVar set here is not visible in pool threads otherwise.)
+        futures = [
+            pool.submit(copy_context().run, _draft_and_check, s, corpus, drafter) for s in batch
+        ]
+        for seed, future in zip(batch, futures, strict=True):
+            draft = future.result()  # waits for that task, like `await promise`
             if draft is None or len(accepted) >= target:
                 continue
-            if is_near_duplicate(draft.question, [d.question for _, d in accepted]):
+            if is_near_duplicate(draft.question, accepted_so_far):
                 continue
             accepted.append((seed, draft))
+            accepted_so_far.append(draft.question)
     return accepted
 
 
-def _try(seed: Seed, corpus: Corpus, drafter: Drafter) -> Draft | None:
+def _draft_and_check(seed: Seed, corpus: Corpus, drafter: Drafter) -> Draft | None:
     """Draft one question and run checks 1, 2 and 4. None means rejected."""
     if seed.category == "unanswerable":
         context = f"TOPIC: {seed.topic}"
@@ -347,13 +358,13 @@ def _to_gold_question(qid: str, seed: Seed, draft: Draft, units: dict[str, Unit]
 # --- The real drafter -------------------------------------------------------------
 
 _INSTRUCTIONS: dict[Category, str] = {
-    "lookup": "Write a question that this one provision answers directly.",
+    "lookup": "Write a question that this one passage of the law answers directly.",
     "multi-hop": (
-        "The two provisions below are linked: the first refers to the second. Write a "
+        "In the two passages below, the first refers to the second. Write a "
         "question that can only be answered by combining both of them."
     ),
     "cross-regulation": (
-        "The first provision is from the EU AI Act and refers to the second, from the "
+        "The first passage is from the EU AI Act and refers to the second, from the "
         "GDPR. Write a question that can only be answered by combining both regulations."
     ),
     "unanswerable": (
@@ -365,7 +376,7 @@ _INSTRUCTIONS: dict[Category, str] = {
 }
 
 _DRAFT_PROMPT = """\
-You are building an evaluation set for a question-answering assistant over the
+You are writing benchmark questions for a question-answering assistant over the
 EU AI Act (AIA) and the GDPR.
 
 {instruction}
@@ -375,13 +386,13 @@ Rules:
   mention Unit IDs or article numbers in the question.
 - The reference answer must rely only on the text below, in 1-3 sentences.
 - expected_units: the most precise Unit IDs (from the [brackets]) whose text a
-  correct answer must cite. Include at least one Unit from each provision.
+  correct answer must cite. Include at least one Unit from each passage.
 
 {context}
 """
 
 _VERIFY_PROMPT = """\
-You check one question of an evaluation set for an EU AI Act and GDPR assistant.
+You check one benchmark question for an EU AI Act and GDPR assistant.
 
 QUESTION: {question}
 REFERENCE ANSWER: {reference_answer}

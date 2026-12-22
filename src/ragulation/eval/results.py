@@ -8,6 +8,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
+from ragulation.eval.gold import Category
+
 
 class ResultRow(BaseModel):
     """One Gold question: what the pipeline said, and every score.
@@ -18,7 +20,7 @@ class ResultRow(BaseModel):
 
     question_id: str
     question_version: int
-    category: str
+    category: Category
     answer: str = ""
     citations: list[str] = Field(default_factory=list)
     abstained: bool = False

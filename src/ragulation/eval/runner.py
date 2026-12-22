@@ -21,7 +21,7 @@ from ragulation.eval.scoring import SCORING_VERSION, score_citations
 from ragulation.ingest.corpus import full_text
 from ragulation.ingest.models import Unit
 from ragulation.llm import UsageTracker, track_usage
-from ragulation.pipelines import Pipeline
+from ragulation.pipelines import Answer, Pipeline, Usage
 
 
 def run_pipeline(
@@ -57,19 +57,32 @@ def _answer(pipeline: Pipeline, question: GoldQuestion, clock: Callable[[], floa
     row = ResultRow(
         question_id=question.id, question_version=question.version, category=question.category
     )
-    with track_usage() as usage:
+    answer: Answer | None = None
+    with track_usage() as tracker:
         start = clock()
         try:
             answer = pipeline.answer(question.question)
-            row.answer = answer.text
-            row.citations = [citation.unit_id for citation in answer.citations]
-            row.abstained = answer.abstained
         except Exception as error:  # one bad question must not stop the Run
             row.error = f"{type(error).__name__}: {error}"
-        row.latency_s = clock() - start
+        latency_s = clock() - start
+
+    # The harness measures usage itself and overwrites whatever the pipeline
+    # reported, so every pipeline is measured the same way.
+    usage = Usage(
+        input_tokens=tracker.input_tokens,
+        output_tokens=tracker.output_tokens,
+        cost_usd=tracker.cost_usd,
+        latency_s=latency_s,
+    )
+    if answer is not None:
+        answer.usage = usage
+        row.answer = answer.text
+        row.citations = [citation.unit_id for citation in answer.citations]
+        row.abstained = answer.abstained
     row.input_tokens = usage.input_tokens
     row.output_tokens = usage.output_tokens
     row.cost_usd = usage.cost_usd
+    row.latency_s = usage.latency_s
 
     if question.category == "unanswerable":
         return row  # only `abstained` matters; every score stays None
@@ -85,6 +98,7 @@ def _answer(pipeline: Pipeline, question: GoldQuestion, clock: Callable[[], floa
 
 
 def _zero_scores(row: ResultRow) -> None:
+    # `a = b = 0.0` sets both names to the same value.
     row.strict_precision = row.strict_recall = 0.0
     row.article_precision = row.article_recall = 0.0
     row.correctness = row.faithfulness = 0.0
@@ -116,12 +130,20 @@ def _judge_all(
                 row.faithfulness = judge.faithfulness(row.answer, cited).score if cited else 0.0
             except Exception as error:
                 row.error = f"Judge failed: {type(error).__name__}: {error}"
+                # Count what couldn't be graded as 0. Leaving it None would drop
+                # the question from the averages and make a Judge outage look good.
+                if row.correctness is None:
+                    row.correctness = 0.0
+                if row.faithfulness is None:
+                    row.faithfulness = 0.0
         return usage
 
     total = UsageTracker()
     # A pool of worker threads, like `p-limit(max_workers)` in Node. `pool.map`
     # runs `judge_one` on each pair and gives back the results in order.
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        # `judge_one(*pair)` spreads the (row, question) tuple into two
+        # arguments, like `judgeOne(...pair)` in JS.
         for usage in pool.map(lambda pair: judge_one(*pair), pending):
             for model, (input_tokens, output_tokens) in usage.by_model.items():
                 total.add(model, input_tokens, output_tokens)
@@ -150,7 +172,8 @@ def summarize(rows: list[ResultRow], judge_usage: UsageTracker) -> RunSummary:
 
 def _scores(rows: list[ResultRow]) -> Scores:
     def mean_of(field: str) -> float | None:
-        # `getattr(row, "strict_recall")` is `row.strict_recall`, with the name as a string.
+        # `getattr(row, "strict_recall")` is `row.strict_recall`, with the name as
+        # a string. `(v := ...)` (the "walrus") assigns and tests in one go.
         return _mean([v for row in rows if (v := getattr(row, field)) is not None])
 
     return Scores(

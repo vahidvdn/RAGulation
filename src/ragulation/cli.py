@@ -99,10 +99,20 @@ def eval_generate(
     from ragulation.ingest.corpus import load_corpus
     from ragulation.llm import track_usage
 
+    settings = get_settings()
+    if settings.chat_model == settings.worker_model:
+        # ADR 0003: the Judge must not grade questions its own model wrote.
+        typer.echo(
+            "RAGULATION_CHAT_MODEL and RAGULATION_WORKER_MODEL are the same model. "
+            "The Gold set must be drafted by a different model than the Judge (ADR 0003).",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+
     _, processed_dir = _data_dirs()
     corpus = load_corpus(processed_dir)
     with track_usage() as usage:
-        gold = generate_gold(corpus, LLMDrafter(), model=get_settings().chat_model, seed=seed)
+        gold = generate_gold(corpus, LLMDrafter(), model=settings.chat_model, seed=seed)
     save_gold(gold, path)
     typer.echo(f"{len(gold.questions)} questions -> {path} (cost ${usage.cost_usd:.2f})")
 

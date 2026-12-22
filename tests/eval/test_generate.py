@@ -1,6 +1,8 @@
 """Gold set generation with a fake drafter: seeds, automatic checks and the loop."""
 
 import pytest
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage
 
 from ragulation.eval.generate import (
     Draft,
@@ -13,6 +15,7 @@ from ragulation.eval.generate import (
 )
 from ragulation.ingest.corpus import Corpus
 from ragulation.ingest.models import CrossReference, Manifest, Source, Unit
+from ragulation.llm import UsageCallback, track_usage
 
 LONG = " and this sentence makes the provision long enough to be a good seed for a question"
 
@@ -76,8 +79,11 @@ class FakeDrafter:
 
     def draft(self, seed: Seed, context: str) -> Draft:
         self.count += 1
+        # A made-up word per draft ("kbzz", "kczz", ...) keeps every question
+        # different enough to pass the near-duplicate check.
+        word = ("k" + "".join(chr(ord("a") + int(d)) for d in str(self.count))).ljust(4, "z")
         return Draft(
-            question=f"Question number {self.count} about {seed.topic or ' '.join(seed.unit_ids)}?",
+            question=f"What does {word} mean for {seed.topic or ' '.join(seed.unit_ids)}?",
             reference_answer="An answer.",
             expected_units=list(seed.unit_ids),
         )
@@ -153,3 +159,27 @@ def test_near_duplicates() -> None:
         "Is emotion recognition in the workplace prohibited under the AI Act", accepted
     )
     assert not is_near_duplicate("Which biometric data does the GDPR treat as special?", accepted)
+
+
+class CountingDrafter(FakeDrafter):
+    """Calls a fake chat model on every draft, so drafting has token usage."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        reply = AIMessage(
+            content="ok",
+            usage_metadata={"input_tokens": 100, "output_tokens": 10, "total_tokens": 110},
+            response_metadata={"model_name": "claude-opus-5-5"},
+        )
+        self.model = GenericFakeChatModel(messages=iter([reply] * 100), callbacks=[UsageCallback()])
+
+    def draft(self, seed: Seed, context: str) -> Draft:
+        self.model.invoke("draft")
+        return super().draft(seed, context)
+
+
+def test_usage_in_drafting_threads_reaches_the_callers_tracker(corpus: Corpus) -> None:
+    with track_usage() as tracker:
+        gold = generate_gold(corpus, CountingDrafter(), model="fake", targets=SMALL)
+    # One draft per accepted question here, since every draft passes.
+    assert tracker.input_tokens == 100 * len(gold.questions)
