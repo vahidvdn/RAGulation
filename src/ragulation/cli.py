@@ -1,8 +1,11 @@
 """`ragulation` command-line entry point."""
 
+import hashlib
 from pathlib import Path
+from typing import Annotated
 
 import typer
+from dotenv import load_dotenv
 
 from ragulation import __version__
 from ragulation.config import get_settings
@@ -13,6 +16,18 @@ app = typer.Typer(no_args_is_help=True, help="RAGulation: Classic vs Graph vs Ag
 # like nested commands in commander.js.
 ingest_app = typer.Typer(no_args_is_help=True, help="Build the regulation corpus.")
 app.add_typer(ingest_app, name="ingest")
+eval_app = typer.Typer(no_args_is_help=True, help="Build the Gold set and benchmark pipelines.")
+app.add_typer(eval_app, name="eval")
+
+
+@app.callback()
+def main() -> None:
+    """Runs before every command."""
+    # Copy `.env` into the process environment (without overriding variables
+    # that are already set), so LangChain and the Anthropic SDK see
+    # ANTHROPIC_API_KEY and LANGSMITH_* too. pydantic-settings reads `.env`
+    # for our own settings only.
+    load_dotenv()
 
 
 @app.command()
@@ -54,6 +69,86 @@ def ingest_build() -> None:
     corpus = build_corpus(raw_dir, processed_dir)
     resolved = sum(edge.resolved for edge in corpus.edges)
     typer.echo(f"{len(corpus.units)} units, {len(corpus.edges)} edges ({resolved} resolved)")
+
+
+def _evals_dir() -> Path:
+    return Path(get_settings().evals_dir)
+
+
+@eval_app.command("generate")
+def eval_generate(
+    # `Annotated[type, typer.Option(...)]` declares a CLI flag, like
+    # `.option("--force", "...")` in commander.js.
+    force: Annotated[bool, typer.Option(help="Replace an existing Gold set.")] = False,
+    seed: Annotated[int, typer.Option(help="Random seed for picking seed Units.")] = 42,
+) -> None:
+    """Draft the Gold set with the chat model and save it (calls the LLM)."""
+    from ragulation.eval.gold import gold_path, save_gold
+
+    path = gold_path(_evals_dir())
+    # Checked before anything else, so a mistaken run costs nothing.
+    if path.exists() and not force:
+        typer.echo(
+            f"{path} already exists. Regenerating replaces every question and makes "
+            "earlier Runs incomparable. Pass --force if you really want that.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+
+    from ragulation.eval.generate import LLMDrafter, generate_gold
+    from ragulation.ingest.corpus import load_corpus
+    from ragulation.llm import track_usage
+
+    _, processed_dir = _data_dirs()
+    corpus = load_corpus(processed_dir)
+    with track_usage() as usage:
+        gold = generate_gold(corpus, LLMDrafter(), model=get_settings().chat_model, seed=seed)
+    save_gold(gold, path)
+    typer.echo(f"{len(gold.questions)} questions -> {path} (cost ${usage.cost_usd:.2f})")
+
+
+@eval_app.command("run")
+def eval_run(
+    pipeline: Annotated[str, typer.Option(help="Pipeline name, e.g. oracle or abstain.")],
+    limit: Annotated[int | None, typer.Option(help="Only run the first N questions.")] = None,
+) -> None:
+    """Run a pipeline over the Gold set and write the results (Markdown and JSON)."""
+    from ragulation.eval.gold import check_matches_corpus, gold_path, load_gold
+    from ragulation.eval.judge import LLMJudge
+    from ragulation.eval.pipelines import PIPELINES
+    from ragulation.eval.results import write_results
+    from ragulation.eval.runner import run_pipeline
+    from ragulation.ingest.corpus import load_corpus
+
+    if pipeline not in PIPELINES:
+        typer.echo(f"Unknown pipeline {pipeline!r}. Choose from: {', '.join(PIPELINES)}", err=True)
+        raise typer.Exit(code=1)
+
+    path = gold_path(_evals_dir())
+    if not path.exists():
+        typer.echo(f"No Gold set at {path}. Run `ragulation eval generate` first.", err=True)
+        raise typer.Exit(code=1)
+    gold = load_gold(path)
+    _, processed_dir = _data_dirs()
+    corpus = load_corpus(processed_dir)
+    try:
+        check_matches_corpus(gold, corpus)
+    except ValueError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+
+    result = run_pipeline(PIPELINES[pipeline](gold), gold, corpus.units, LLMJudge(), limit=limit)
+    settings = get_settings()
+    # `model_copy(update=...)` returns a changed copy, like `{...result, models: ...}`.
+    result = result.model_copy(
+        update={
+            "gold_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "models": {"chat": settings.chat_model, "judge": settings.worker_model},
+        }
+    )
+    json_path, md_path = write_results(result, _evals_dir() / "results")
+    typer.echo(md_path.read_text())
+    typer.echo(f"Wrote {json_path} and {md_path}")
 
 
 if __name__ == "__main__":

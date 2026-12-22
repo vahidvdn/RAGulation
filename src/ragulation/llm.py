@@ -1,12 +1,108 @@
-"""Provider-agnostic factories for chat models and embeddings.
+"""Provider-agnostic factories for chat models and embeddings, plus usage tracking.
 
 Pipelines depend on these factories rather than on a provider SDK, so models
 can be switched through configuration alone.
+
+Every chat model made here reports its token usage to whichever
+`UsageTracker` is active (see `track_usage`). That is how the eval harness
+measures tokens and cost per question without pipelines doing anything.
 """
 
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
+from langchain_core.callbacks import BaseCallbackHandler
+
 from ragulation.config import Settings, get_settings
+
+# USD per million (input, output) tokens, keyed by model name without the
+# "provider:" prefix. Haiku 5.5 costs more for prompts over 100K tokens; we
+# never send prompts that long, so the table keeps just the base price.
+PRICES_PER_MILLION: dict[str, tuple[float, float]] = {
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
+
+
+def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
+    """What a call cost in USD. Models missing from the price table cost 0."""
+    name = model.split(":")[-1]  # "anthropic:claude-opus-5-5" -> "claude-opus-5-5"
+    input_price, output_price = PRICES_PER_MILLION.get(name, (0.0, 0.0))
+    return (input_tokens * input_price + output_tokens * output_price) / 1_000_000
+
+
+class UsageTracker:
+    """Adds up tokens per model. Safe to update from several threads at once."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        # model name -> [input_tokens, output_tokens]
+        self.by_model: dict[str, list[int]] = {}
+
+    def add(self, model: str, input_tokens: int, output_tokens: int) -> None:
+        # `with lock:` holds the lock for the block, so two threads can't
+        # interleave their read-modify-write of the same counter.
+        with self._lock:
+            counts = self.by_model.setdefault(model, [0, 0])
+            counts[0] += input_tokens
+            counts[1] += output_tokens
+
+    @property
+    def input_tokens(self) -> int:
+        return sum(counts[0] for counts in self.by_model.values())
+
+    @property
+    def output_tokens(self) -> int:
+        return sum(counts[1] for counts in self.by_model.values())
+
+    @property
+    def cost_usd(self) -> float:
+        return sum(cost_usd(model, i, o) for model, (i, o) in self.by_model.items())
+
+
+# A ContextVar is a variable whose value is per-thread (and per async task),
+# like Node's AsyncLocalStorage. `track_usage` sets it; the callback reads it.
+_current_tracker: ContextVar[UsageTracker | None] = ContextVar("usage_tracker", default=None)
+
+
+@contextmanager
+def track_usage() -> Iterator[UsageTracker]:
+    """Count every chat-model call made inside the `with` block.
+
+        with track_usage() as tracker:
+            pipeline.answer(question)
+        tracker.cost_usd
+
+    `@contextmanager` turns this generator into something usable with `with`:
+    code before `yield` runs on entry, code after it (in `finally`) on exit.
+    """
+    tracker = UsageTracker()
+    token = _current_tracker.set(tracker)
+    try:
+        yield tracker
+    finally:
+        _current_tracker.reset(token)
+
+
+class UsageCallback(BaseCallbackHandler):
+    """A LangChain callback that reports each call's usage to the active tracker."""
+
+    def on_llm_end(self, response: Any, **kwargs: Any) -> None:
+        tracker = _current_tracker.get()
+        if tracker is None:
+            return
+        for generations in response.generations:
+            for generation in generations:
+                message = getattr(generation, "message", None)
+                usage = getattr(message, "usage_metadata", None)
+                if message is None or not usage:
+                    continue
+                model = message.response_metadata.get("model_name", "unknown")
+                tracker.add(model, usage["input_tokens"], usage["output_tokens"])
 
 
 def get_chat_model(model: str | None = None, **kwargs: Any) -> Any:
@@ -14,7 +110,7 @@ def get_chat_model(model: str | None = None, **kwargs: Any) -> Any:
     from langchain.chat_models import init_chat_model
 
     settings = get_settings()
-    return init_chat_model(model or settings.chat_model, **kwargs)
+    return init_chat_model(model or settings.chat_model, callbacks=[UsageCallback()], **kwargs)
 
 
 def get_worker_model(**kwargs: Any) -> Any:

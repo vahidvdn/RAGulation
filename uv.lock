@@ -1424,6 +1424,7 @@ dependencies = [
     { name = "lxml" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "python-dotenv" },
     { name = "typer" },
 ]
 
@@ -1444,6 +1445,7 @@ requires-dist = [
     { name = "lxml", specifier = ">=6.2.1" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-settings", specifier = ">=2.4" },
+    { name = "python-dotenv", specifier = ">=1.0" },
     { name = "typer", specifier = ">=0.12" },
 ]
 
