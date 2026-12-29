@@ -1,0 +1,1222 @@
+{
+  "schema_version": 1,
+  "corpus_hashes": {
+    "AIA": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a",
+    "GDPR": "962539af03738bf552319ff4ce42d69e5f95a576307c4dfed7bf87e81b646b9d"
+  },
+  "model": "openai:gpt-6.2-sol",
+  "seed": 42,
+  "generated_at": "2026-12-29T17:28:31Z",
+  "questions": [
+    {
+      "id": "lookup-001",
+      "version": 1,
+      "category": "lookup",
+      "question": "If we take steps to stop an AI system that’s still in the supply chain from being made available on the market, does that count as withdrawal?",
+      "reference_answer": "Yes. Withdrawal is any measure aimed at preventing an AI system in the supply chain from being made available on the market.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art3.17",
+          "fingerprint": "b25b1ba9f9e6de1d0292fd22d1176a078e64957ef563d408b4ffbebbc2d28c36"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art3.17",
+          "fingerprint": "b25b1ba9f9e6de1d0292fd22d1176a078e64957ef563d408b4ffbebbc2d28c36"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-002",
+      "version": 1,
+      "category": "lookup",
+      "question": "If a market surveillance authority thinks an AI system's non-compliance extends beyond its own country, who must it notify, how quickly, and what must it share?",
+      "reference_answer": "The authority must inform the European Commission and the other Member States without undue delay. It must share the results of its evaluation and the actions it has required the operator to take.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art79.3",
+          "fingerprint": "c7a677f731159671b4e64be4eb038c8626dbb9fa7f03801874cd9cb336a3a0e3"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art79.3",
+          "fingerprint": "c7a677f731159671b4e64be4eb038c8626dbb9fa7f03801874cd9cb336a3a0e3"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-003",
+      "version": 1,
+      "category": "lookup",
+      "question": "As a provider of a general-purpose AI model, how can we use a code of practice or a European harmonised standard to show compliance, and what must we do if we don't follow the applicable code or standard?",
+      "reference_answer": "Until a harmonised standard is published, providers may rely on a code of practice to demonstrate compliance. Compliance with a European harmonised standard gives providers a presumption of conformity only for the obligations the standard covers. Providers that do not adhere to an approved code of practice or do not comply with a European harmonised standard must demonstrate alternative adequate means of compliance for the Commission to assess.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art53.4",
+          "fingerprint": "b8b3275bc31394efb371aed38f0c05e921314f315d38d416e54f7d1560f1a452"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art53.4",
+          "fingerprint": "b8b3275bc31394efb371aed38f0c05e921314f315d38d416e54f7d1560f1a452"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-004",
+      "version": 1,
+      "category": "lookup",
+      "question": "Our data protection impact assessment shows that the planned processing would pose a high risk unless we take steps to reduce it. When do we need to consult the supervisory authority?",
+      "reference_answer": "The controller must consult the supervisory authority before processing if the data protection impact assessment indicates that the processing would result in a high risk without measures taken by the controller to mitigate it.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art36.1",
+          "fingerprint": "f25ac2d59c243eabbbde09ab475f32b3c9c6754b2c4690405f05c73214292582"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art36.1",
+          "fingerprint": "f25ac2d59c243eabbbde09ab475f32b3c9c6754b2c4690405f05c73214292582"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-005",
+      "version": 1,
+      "category": "lookup",
+      "question": "Who can ask the Board for an opinion on a GDPR matter, and can they do so if a competent supervisory authority fails to meet its mutual assistance or joint operations obligations?",
+      "reference_answer": "Any supervisory authority, the Chair of the Board, or the Commission may ask the Board to examine a matter of general application or one that has effects in more than one Member State and issue an opinion. This applies in particular when a competent supervisory authority fails to meet its mutual assistance or joint operations obligations.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art64.2",
+          "fingerprint": "342e293667e30ec8f943921107dc3a258c7b11cb010cc5ce02c5d43521f5fa11"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art64.2",
+          "fingerprint": "342e293667e30ec8f943921107dc3a258c7b11cb010cc5ce02c5d43521f5fa11"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-006",
+      "version": 1,
+      "category": "lookup",
+      "question": "Before we place a high-risk AI system listed in Annex III on the market or put it into service, who must register in the EU database, what must they register, and which systems are exempt from this requirement?",
+      "reference_answer": "The provider or, where applicable, its authorised representative must register themselves and the system in the EU database before placing the system on the market or putting it into service. This requirement does not apply to high-risk AI systems listed under point 2 of Annex III.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art49.1",
+          "fingerprint": "d0829003e9dc8369de815715d5641e20be913eac96dfcbda30d09e40516db75a"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art49.1",
+          "fingerprint": "d0829003e9dc8369de815715d5641e20be913eac96dfcbda30d09e40516db75a"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-007",
+      "version": 1,
+      "category": "lookup",
+      "question": "If the notifying authority asks us for documentation, what must we provide as a notified body, and what is it used for?",
+      "reference_answer": "A notified body must make all relevant documentation available and submit it on request, including the providers’ documentation. This enables the notifying authority to carry out its assessment, designation, notification and monitoring activities and facilitates the assessment described in the section.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art34.3",
+          "fingerprint": "d640d234e46159182afa00a87831ddc8eb593b0321bd37be04f8a47b6aa1c015"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art34.3",
+          "fingerprint": "d640d234e46159182afa00a87831ddc8eb593b0321bd37be04f8a47b6aa1c015"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-008",
+      "version": 1,
+      "category": "lookup",
+      "question": "What must our mandate allow our authorised representative to do for our high-risk AI system, and what must the representative do if market surveillance authorities ask for a copy of the mandate?",
+      "reference_answer": "The mandate must allow competent authorities to contact the representative alongside or instead of the provider on any compliance issue, and the representative must give market surveillance authorities a copy on request in the official EU language indicated by the competent authority. The representative must verify that the EU declaration of conformity and technical documentation have been drawn up and that the provider carried out an appropriate conformity assessment, and keep the provider’s contact details, a copy of the declaration, the technical documentation and any applicable notified-body certificate available to the relevant authorities for 10 years after the system is placed on the market or put into service. On a reasoned request, the representative must provide the information and documentation needed to demonstrate conformity, including access to automatically generated logs insofar as the provider controls them, and cooperate with competent authorities on actions involving the system, particularly risk reduction and mitigation; where registration applies, the representative must meet the registration obligations or check that the required information is correct if the provider registers the system itself.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art22.3",
+          "fingerprint": "8b6d43305fc865270bcd5240b5f5e844fee7867a4738529fe7a2b10da19702a5"
+        },
+        {
+          "unit_id": "AIA.Art22.3.a",
+          "fingerprint": "e43f4f90a1c59e5e8ef1e34cf1105818c7ff6e3922ba6be5713dae731ee0baed"
+        },
+        {
+          "unit_id": "AIA.Art22.3.b",
+          "fingerprint": "c7a7f3cf5f87475d37e2ed1958f5bce11ed70d50167b084ed56910ebddd5ed1e"
+        },
+        {
+          "unit_id": "AIA.Art22.3.c",
+          "fingerprint": "a8ca85574f7e50081e8d011d01c6afe1f5605c1508d281bcbdd71ab3ff1b2fa5"
+        },
+        {
+          "unit_id": "AIA.Art22.3.d",
+          "fingerprint": "000997cfcae1bf2f6cfc2730461e2367c08be8dc6b09c62224b6b8745edc1ae6"
+        },
+        {
+          "unit_id": "AIA.Art22.3.e",
+          "fingerprint": "8cc27eeaefa343bfbc874c59ba081b0d6469dd1c9d45c7ecce27df63c1bfd51f"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art22.3",
+          "fingerprint": "8b6d43305fc865270bcd5240b5f5e844fee7867a4738529fe7a2b10da19702a5"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-009",
+      "version": 1,
+      "category": "lookup",
+      "question": "When do the duties of a member of a data protection supervisory authority come to an end?",
+      "reference_answer": "A member’s duties end when their term of office expires, they resign, or they are compulsorily retired, in accordance with the law of the Member State concerned.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art53.3",
+          "fingerprint": "2db3827666c6b5171160cd01696d4107b82c040c212e103a5d46ee13e75584ab"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art53.3",
+          "fingerprint": "2db3827666c6b5171160cd01696d4107b82c040c212e103a5d46ee13e75584ab"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-010",
+      "version": 1,
+      "category": "lookup",
+      "question": "What must we do if someone objects to us using their personal data for direct marketing?",
+      "reference_answer": "You must stop processing that person’s personal data for direct marketing.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art21.3",
+          "fingerprint": "eff57675ea56fe94e6d55f0597774b32b970007d195e80bb0636cbf39ad02de0"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art21.3",
+          "fingerprint": "eff57675ea56fe94e6d55f0597774b32b970007d195e80bb0636cbf39ad02de0"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-011",
+      "version": 1,
+      "category": "lookup",
+      "question": "Who can serve as our GDPR representative, how do we appoint them, and what do they represent us on?",
+      "reference_answer": "A GDPR representative can be an individual or a legal entity established in the EU. The controller or processor appoints the representative in writing, and the representative acts on its behalf with regard to its GDPR obligations.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art4.17",
+          "fingerprint": "73bf896bf9e0424bcf76f09e55b6145da0b35ac33b9815632b81a2dd949ba7f0"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art4.17",
+          "fingerprint": "73bf896bf9e0424bcf76f09e55b6145da0b35ac33b9815632b81a2dd949ba7f0"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-012",
+      "version": 1,
+      "category": "lookup",
+      "question": "If a supervisory authority doesn't provide the required information within one month of receiving another supervisory authority's request, what can the requesting authority do, and what decision is required if it takes that step?",
+      "reference_answer": "The requesting supervisory authority may adopt a provisional measure in its own Member State. If it does, the urgent need to act is presumed, and an urgent binding decision from the Board is required.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art61.8",
+          "fingerprint": "3beff5a54f33aa3eb4d8f99dd0bcfba302329089c68365d2a13ebc3f211db183"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art61.8",
+          "fingerprint": "3beff5a54f33aa3eb4d8f99dd0bcfba302329089c68365d2a13ebc3f211db183"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-013",
+      "version": 1,
+      "category": "lookup",
+      "question": "Can the movement of personal data between EU Member States be restricted or prohibited on grounds of protecting individuals in connection with the processing of their personal data?",
+      "reference_answer": "No. The free movement of personal data within the EU must not be restricted or prohibited on those grounds.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art1.3",
+          "fingerprint": "90cb6b1e714f6623fd085d96514c3e9f71061b77b762940a09cabaedcee30447"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art1.3",
+          "fingerprint": "90cb6b1e714f6623fd085d96514c3e9f71061b77b762940a09cabaedcee30447"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-014",
+      "version": 1,
+      "category": "lookup",
+      "question": "If we bring legal proceedings against a data protection supervisory authority, which country's courts should we file in?",
+      "reference_answer": "You must bring the proceedings before the courts of the EU Member State where the supervisory authority is established.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art78.3",
+          "fingerprint": "6670044e35bc44e9dfffcf891f774861049e98ad33cc137bfda03f54b9f9ca22"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art78.3",
+          "fingerprint": "6670044e35bc44e9dfffcf891f774861049e98ad33cc137bfda03f54b9f9ca22"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "lookup-015",
+      "version": 1,
+      "category": "lookup",
+      "question": "What limit applies to a person's right to receive a copy of their personal data if providing it would affect someone else's rights or freedoms?",
+      "reference_answer": "The right to obtain a copy must not adversely affect the rights and freedoms of others.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art15.4",
+          "fingerprint": "d5d7c83c5309fdc37be60bf6daa013c2bdcb7432eb68f6a87a31872d7bdc3030"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art15.4",
+          "fingerprint": "d5d7c83c5309fdc37be60bf6daa013c2bdcb7432eb68f6a87a31872d7bdc3030"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-001",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "If the Commission’s delegated powers are automatically renewed for another five years, does it still have to review the list of high-risk AI uses and the list of prohibited AI practices each year, and who gets the findings?",
+      "reference_answer": "Yes. The Commission must assess each year whether either list needs amending until the delegation ends, so the duty continues through the renewed five-year period. The Commission must submit its findings to the European Parliament and the Council.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art112.1",
+          "fingerprint": "9f74c58353a1729d80c28445232dcaf28b4e5363a223bfcfc1a7683f1148f927"
+        },
+        {
+          "unit_id": "AIA.Art97.2",
+          "fingerprint": "dfd20ae0b28c271cbb174c4ca228bc19b02e4ca051432671cd55c5c15fe34ecb"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art112.1",
+          "fingerprint": "9f74c58353a1729d80c28445232dcaf28b4e5363a223bfcfc1a7683f1148f927"
+        },
+        {
+          "unit_id": "AIA.Art97",
+          "fingerprint": "f0c725de87bd2a365d4d9f8d56863f4e8457a2123d8333e8ccdabfdf9d71ca5d"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-002",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "Our company is based outside the EU and plans to sell an AI system for remotely controlling unmanned aircraft on the EU market. Does being based outside the EU put us outside the AI Act’s provider scope, and does the Act’s list of aviation legislation cover equipment used to control those aircraft remotely?",
+      "reference_answer": "No. The AI Act’s provider scope includes providers that place AI systems on the Union market, even if they are based in a third country. The aviation listing covers Regulation (EU) 2018/1139 insofar as it concerns the design, production and placing on the market of the specified unmanned aircraft and their associated equipment, including remote-control equipment.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art2.1.a",
+          "fingerprint": "c8b17e1126568cfd24b64bf0a6a37333eaa4c4cb0912ae4fe7f7126efc61b1f4"
+        },
+        {
+          "unit_id": "AIA.AnnexI.SecB.20",
+          "fingerprint": "6319797595e862fc5486a0727d9f95b525b54f5452730cd584713aa9569190f0"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.AnnexI.SecB.20",
+          "fingerprint": "6319797595e862fc5486a0727d9f95b525b54f5452730cd584713aa9569190f0"
+        },
+        {
+          "unit_id": "AIA.Art2.1.a",
+          "fingerprint": "c8b17e1126568cfd24b64bf0a6a37333eaa4c4cb0912ae4fe7f7126efc61b1f4"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-003",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "We're developing an AI system for a toy covered by the EU Toy Safety Directive. Is that directive on the AI Act's list of sectoral laws, and when would its procedures apply instead of the corresponding AI Act procedures?",
+      "reference_answer": "Yes. The EU Toy Safety Directive (Directive 2009/48/EC) is listed in Section A of Annex I, and its sectoral procedures replace the procedures in Articles 79 to 83 of the AI Act only if the directive already provides procedures that ensure an equivalent level of protection and have the same objective.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art74.4",
+          "fingerprint": "45a6f87b03dc6d3900948fc971be3d3bc21a541f88558450bd81acd0635def0d"
+        },
+        {
+          "unit_id": "AIA.AnnexI.SecA.2",
+          "fingerprint": "966c8ede21ab635954d93605d0abf3e76f1fd906c553636f25138239833d0d58"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art74.4",
+          "fingerprint": "45a6f87b03dc6d3900948fc971be3d3bc21a541f88558450bd81acd0635def0d"
+        },
+        {
+          "unit_id": "AIA.AnnexI.SecA",
+          "fingerprint": "224986726820d2b55f478fad41561321514ac3a468efdfd8bd5e125035a2880f"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-004",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "The Act lists harmonised standards and one other option together in its provision on their use. What is that other option, and what can we presume if our high-risk AI system follows only part of it?",
+      "reference_answer": "The other option is common specifications. If a high-risk AI system conforms to part of a common specification, it is presumed to meet only the applicable requirements covered by the part it follows.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art66.e.iv",
+          "fingerprint": "23e57406b7c1117723617801fe7a403c41227151cbfe36c7d0b66992e97e0c49"
+        },
+        {
+          "unit_id": "AIA.Art41.3",
+          "fingerprint": "f3f8c936b1f71ede656f9a15a8df866b5a24585bd90113857ef1fbbbf01aaca4"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art66.e.iv",
+          "fingerprint": "23e57406b7c1117723617801fe7a403c41227151cbfe36c7d0b66992e97e0c49"
+        },
+        {
+          "unit_id": "AIA.Art41",
+          "fingerprint": "a8f2720a9161d9456efddcf2d519e4a36975b8b39134cb42e7e9221d850c0a14"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-005",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "Before we make an imported high-risk AI system available on the market, what importer details do we need to verify as a distributor, and where must they appear?",
+      "reference_answer": "Before making the system available on the market, the distributor must verify that the importer has indicated its name, registered trade name or registered trade mark, and the address where it can be contacted. These details must appear on the system itself and, where applicable, on its packaging or in its accompanying documentation.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art24.1",
+          "fingerprint": "067b5dcfc9e7c8ac1ed873534b3c43681fd9ab3a383e10a1ea3058c6594a7f21"
+        },
+        {
+          "unit_id": "AIA.Art23.3",
+          "fingerprint": "8dbfdea28c59022aa540e995b059cccf39debc4f16b90255fa23d1ee118ef0e4"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art24.1",
+          "fingerprint": "067b5dcfc9e7c8ac1ed873534b3c43681fd9ab3a383e10a1ea3058c6594a7f21"
+        },
+        {
+          "unit_id": "AIA.Art23.3",
+          "fingerprint": "8dbfdea28c59022aa540e995b059cccf39debc4f16b90255fa23d1ee118ef0e4"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-006",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "A data protection supervisory authority plans to approve binding corporate rules but does not ask the European Data Protection Board for an opinion. Was it required to submit its draft decision to the Board, and who can refer the matter to the Board if it skips that step?",
+      "reference_answer": "Yes. The competent supervisory authority must send its draft decision to the Board for an opinion when it intends to approve binding corporate rules. If it does not request the opinion, any supervisory authority concerned or the European Commission may refer the matter to the Board.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art64.1",
+          "fingerprint": "c0691752aaa70d91e52dbbae2e64e90c6c0dbd8f25b1bce580734879cd103f1e"
+        },
+        {
+          "unit_id": "GDPR.Art64.1.f",
+          "fingerprint": "89c378639ca7715048acde47dbf23f0f784571397e7bc97d6730dbf03095ae0a"
+        },
+        {
+          "unit_id": "GDPR.Art65.1.c",
+          "fingerprint": "fd5965d3c372ef0f70c1aaf6c4a17f035f26db7662c98c1bd9bd1497f26c49af"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art65.1.c",
+          "fingerprint": "fd5965d3c372ef0f70c1aaf6c4a17f035f26db7662c98c1bd9bd1497f26c49af"
+        },
+        {
+          "unit_id": "GDPR.Art64",
+          "fingerprint": "ca83675e1c8cd8a5a3736c9563aa59aa5595706cbf9fb66eb7d14818f6271574"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-007",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "We got customers’ personal data from a data broker rather than from the customers themselves. When we send them the privacy notice, do we have to say where the data came from and whether the source was publicly accessible, and can we charge them for that information?",
+      "reference_answer": "The notice must identify the source of the personal data and, where applicable, state whether the data came from publicly accessible sources. This information must be provided free of charge.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art12.5",
+          "fingerprint": "97da7984212d1023493e1ef5c48a46a3b6e417f206f2ccb329b70759916621f8"
+        },
+        {
+          "unit_id": "GDPR.Art14.2.f",
+          "fingerprint": "5aeb9a8539ce2cb22a6df3cec895e1b2ad547380d81595fb298af06d46294029"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art12.5",
+          "fingerprint": "97da7984212d1023493e1ef5c48a46a3b6e417f206f2ccb329b70759916621f8"
+        },
+        {
+          "unit_id": "GDPR.Art14",
+          "fingerprint": "bbbd1fafb4396ada8b68fa9acd6d132477e9cb4689210706c39b3eaaabf5745b"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-008",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "Is adopting standard data protection clauses for international transfers among a supervisory authority’s powers, and is its adoption enough on its own for the clauses to qualify as a transfer safeguard?",
+      "reference_answer": "Yes, a supervisory authority has the power to adopt those clauses, but adoption alone is not enough. The Commission must also approve them under the examination procedure.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art58.3.g",
+          "fingerprint": "d32f4e39e7f2699aaa00618995e87efd14c7eb2614f80c5c023201e87e3ed1fa"
+        },
+        {
+          "unit_id": "GDPR.Art46.2.d",
+          "fingerprint": "58667971318b4b502504cd807fab2307a647c41860e3893b5780a6a48fe3dbd8"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art58.3.g",
+          "fingerprint": "d32f4e39e7f2699aaa00618995e87efd14c7eb2614f80c5c023201e87e3ed1fa"
+        },
+        {
+          "unit_id": "GDPR.Art46.2.d",
+          "fingerprint": "58667971318b4b502504cd807fab2307a647c41860e3893b5780a6a48fe3dbd8"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-009",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "If we extend a conformity assessment body’s notification to cover a new type of AI system, how long must the body wait before starting work under the expanded scope if no objections are raised, and does that depend on whether the notification includes an accreditation certificate or documentary evidence instead?",
+      "reference_answer": "The notification procedure applies to an extension of scope. The body may start work under the expanded scope only if neither the Commission nor the other Member States raises an objection within two weeks of notification if it includes an accreditation certificate, or within two months if it includes documentary evidence instead.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art36.2",
+          "fingerprint": "c4f33ff34b6323beed9a7aa1dcba4d875acec77195dc748316d47069e2198c4e"
+        },
+        {
+          "unit_id": "AIA.Art30.4",
+          "fingerprint": "3109f3af489dee44feb1b7c48b95f78b5f3ef86e14728b5f317f9ab68a6fce30"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art36.2",
+          "fingerprint": "c4f33ff34b6323beed9a7aa1dcba4d875acec77195dc748316d47069e2198c4e"
+        },
+        {
+          "unit_id": "AIA.Art30",
+          "fingerprint": "5be092eba6929c906ffe41e92549d9a488c2380684c7c0a5330fe334f2c11025"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-010",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "We want to test an innovative AI system that qualifies as a safety component in a national AI regulatory sandbox before putting it into service. Who needs to agree to our test plan, and which requirements must be taken into account when adopting implementing acts concerning AI safety components?",
+      "reference_answer": "The provider or prospective provider and the competent authority must agree on a specific sandbox plan. When adopting implementing acts concerning AI systems that qualify as safety components, the requirements in Chapter III, Section 2 of Regulation (EU) 2024/1689 must be taken into account.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art57.5",
+          "fingerprint": "9e4dafe4fc28538e8eef52962d0504950760bcef7ea451b1e062f6268beef51e"
+        },
+        {
+          "unit_id": "AIA.Art108.5",
+          "fingerprint": "d08fe0ffe4be491b661740a20fefc5975126235272d325bd2b11a2ee8ad09063"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art108.5",
+          "fingerprint": "d08fe0ffe4be491b661740a20fefc5975126235272d325bd2b11a2ee8ad09063"
+        },
+        {
+          "unit_id": "AIA.Art57",
+          "fingerprint": "6e15559eb401bcb64289eba2e89ac7be35fd642c01352d4797ffbdde2f467ce1"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-011",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "We're planning to test a high-risk AI system associated with a lift in real-world conditions outside a regulatory sandbox. Which EU directive covers lifts, and do the AI Act's testing rules override any applicable EU or national laws on that testing?",
+      "reference_answer": "Directive 2014/33/EU on lifts and safety components for lifts is listed in Annex I. The AI Act's provision on real-world testing outside a sandbox does not override applicable EU or national laws on real-world testing of high-risk AI systems related to products covered by that directive.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art60.1",
+          "fingerprint": "1bd760dcec39804847802b9e5c0d0191522ffd0ba7d20bd8e764c45159c7a566"
+        },
+        {
+          "unit_id": "AIA.AnnexI.SecA.4",
+          "fingerprint": "f8b15beaaba612c9758fd78e790558149ecf523c80e20b1d6d922ea1e94666ad"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art60.1",
+          "fingerprint": "1bd760dcec39804847802b9e5c0d0191522ffd0ba7d20bd8e764c45159c7a566"
+        },
+        {
+          "unit_id": "AIA.AnnexI",
+          "fingerprint": "4ef62face586a51930b5c320de4b1ff15244316bffe335328104d6a4dab6700d"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-012",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "The European Commission has decided that one sector in a country outside the EU provides adequate data protection, but our recipient is in a different sector. Can we rely on that decision, and if not, what conditions must we meet before transferring personal data?",
+      "reference_answer": "No. The Commission’s decision specifies its territorial and sectoral scope, so it does not cover a recipient outside the designated sector. If no adequacy decision covers the transfer, the controller or processor must provide appropriate safeguards, and enforceable data subject rights and effective legal remedies must be available.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art45.3",
+          "fingerprint": "eb0368e98edc847942b6ff2af649145b35fb16d05f6d690321d1a7f75abd0fc6"
+        },
+        {
+          "unit_id": "GDPR.Art46.1",
+          "fingerprint": "bf28f5fa0209b834218ea0d4aa8c31c16a52082f0a9def37ab864e60f36f73c4"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art46.1",
+          "fingerprint": "bf28f5fa0209b834218ea0d4aa8c31c16a52082f0a9def37ab864e60f36f73c4"
+        },
+        {
+          "unit_id": "GDPR.Art45.3",
+          "fingerprint": "eb0368e98edc847942b6ff2af649145b35fb16d05f6d690321d1a7f75abd0fc6"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-013",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "We develop AI for in vitro diagnostic devices. Which EU product regulation is specifically listed for those devices, and what should the AI Act guidance explain about how the two laws work together?",
+      "reference_answer": "The listed law is Regulation (EU) 2017/746 on in vitro diagnostic medical devices. The guidance should explain in detail how the AI Act relates to that regulation, including how to ensure consistency in their enforcement.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art96.1.e",
+          "fingerprint": "b3a689812ae7502a36f69eaf653054d7975d54c59ac3537834ae5cfc37cb5fe2"
+        },
+        {
+          "unit_id": "AIA.AnnexI.SecA.12",
+          "fingerprint": "649ae3b2227794954a6f699953180e139b3134894179a439144c71782e4e8a0a"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art96.1.e",
+          "fingerprint": "b3a689812ae7502a36f69eaf653054d7975d54c59ac3537834ae5cfc37cb5fe2"
+        },
+        {
+          "unit_id": "AIA.AnnexI",
+          "fingerprint": "4ef62face586a51930b5c320de4b1ff15244316bffe335328104d6a4dab6700d"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-014",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "Our company processes personal data across EU borders and has obtained GDPR certification. Does that certification reduce our responsibility for compliance or limit regulators’ powers, and which supervisory authority normally takes the lead?",
+      "reference_answer": "Certification does not reduce the company’s responsibility for GDPR compliance or affect the tasks and powers of competent supervisory authorities. For cross-border processing, the supervisory authority of the company’s main establishment, or its single establishment if it has only one, normally takes the lead.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art42.4",
+          "fingerprint": "def66d656672dd10e773cbb7f8bd980ccdb4cb1d0ca8afdb13b0f429f10df4a3"
+        },
+        {
+          "unit_id": "GDPR.Art56.1",
+          "fingerprint": "496371fae07f9f4d5fcb469a50bae63b490d0f08939aa31410d9f7ff0f9ed66b"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art42.4",
+          "fingerprint": "def66d656672dd10e773cbb7f8bd980ccdb4cb1d0ca8afdb13b0f429f10df4a3"
+        },
+        {
+          "unit_id": "GDPR.Art56",
+          "fingerprint": "54dafa406352652777d0fbf091d373897b26943beb66ba9b235d7e3d19c89ab7"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "multi-hop-015",
+      "version": 1,
+      "category": "multi-hop",
+      "question": "If our cloud provider discovers a personal data breach while processing data on our behalf, who has to notify whom, how quickly, and what determines the help the provider must give us with our own reporting obligations?",
+      "reference_answer": "The provider must notify us without undue delay after becoming aware of the breach and help us meet our reporting obligations, taking into account the nature of the processing and the information it has available. As controller, we must notify the competent supervisory authority without undue delay and, where feasible, within 72 hours of becoming aware of the breach, unless it is unlikely to pose a risk to people’s rights and freedoms. If we notify the authority after 72 hours, we must explain the delay.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art28.3.f",
+          "fingerprint": "1136ce7f77280f70f10254cf67942e701bd7314487ad0034026ad8997f0bb916"
+        },
+        {
+          "unit_id": "GDPR.Art33.2",
+          "fingerprint": "b40e0802eeb7cc2d4361046d21f86069565aefc86306044e1cc5323f81c464d8"
+        },
+        {
+          "unit_id": "GDPR.Art33.1",
+          "fingerprint": "fbaf161ccba6091110f1b8e2df784f8a34aa60fc4e424aaa3602c97c0108f387"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "GDPR.Art28.3.f",
+          "fingerprint": "1136ce7f77280f70f10254cf67942e701bd7314487ad0034026ad8997f0bb916"
+        },
+        {
+          "unit_id": "GDPR.Art33",
+          "fingerprint": "b8c86f3758c8670188c7ed5c7f4c290b62d78fba36b1e989bb0681a06b3991d6"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-001",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "Our AI system stores location data but no names. Which regulation supplies the AI Act’s definition of personal data, and does the location data count if it can be used to identify someone indirectly?",
+      "reference_answer": "The AI Act uses the GDPR’s definition of personal data. Under that definition, location data is personal data if it relates to a person who can be identified from it, directly or indirectly, even if their name is not stored.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art3.50",
+          "fingerprint": "a2bb882c1d6fd82669ab0a0a7192207e99a811ec8bbac49631429dfa5554bfc8"
+        },
+        {
+          "unit_id": "GDPR.Art4.1",
+          "fingerprint": "c102a090331ee01222fb0a46c50238f6ca00db7f5a9cd220d9c03486b43cd9c9"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art3.50",
+          "fingerprint": "a2bb882c1d6fd82669ab0a0a7192207e99a811ec8bbac49631429dfa5554bfc8"
+        },
+        {
+          "unit_id": "GDPR.Art4.1",
+          "fingerprint": "c102a090331ee01222fb0a46c50238f6ca00db7f5a9cd220d9c03486b43cd9c9"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-002",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "We're developing an AI system in the public interest in an AI regulatory sandbox and want to reuse personal data collected for a different purpose. Does the AI Act provide a basis for that reuse, and if we have neither the individuals' consent to the reuse nor a law that meets the GDPR's necessity and proportionality requirements, what factors must we consider to check whether the new use is compatible with the original purpose?",
+      "reference_answer": "The AI Act envisages a legal basis for providers and prospective providers to reuse personal data to develop certain AI systems in the public interest within a regulatory sandbox, but only under specified conditions. Without consent or a qualifying Union or Member State law, the controller must consider, among other factors, the link between the original and new purposes, the context of collection (especially the relationship with the individuals), the nature of the data (especially special-category or criminal-conviction and offence data), the possible consequences for individuals, and safeguards such as encryption or pseudonymisation.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Rec140",
+          "fingerprint": "0bf06c7e4af241e138d42645c0eb4bb776c5985aaebe9864dc008eb42759ffde"
+        },
+        {
+          "unit_id": "GDPR.Art6.4",
+          "fingerprint": "86cd80e45ea92f45af432cad018a3406f1fd560bca3821d43e7db6974ad2d4a3"
+        },
+        {
+          "unit_id": "GDPR.Art6.4.a",
+          "fingerprint": "0a8afe7dd488742b755c89260ee37aa7ad251173bf284db182aaf470ed181c90"
+        },
+        {
+          "unit_id": "GDPR.Art6.4.b",
+          "fingerprint": "0547c39e6d34951a64923a3e659593cd3d817198bbbe9b015527f5eb67fe5b9b"
+        },
+        {
+          "unit_id": "GDPR.Art6.4.c",
+          "fingerprint": "7a633d53ae3526a919a044806db983b7a2324d7b6485c9c0b3fb969e28cdebea"
+        },
+        {
+          "unit_id": "GDPR.Art6.4.d",
+          "fingerprint": "c647ad8ed78e9d57408a824f9626855bd9c87a1b1f343547443cfc19d38e4986"
+        },
+        {
+          "unit_id": "GDPR.Art6.4.e",
+          "fingerprint": "09725f1462503202af8cec36c0a9ea405f16277c8f1f5028a0678de5cde97067"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Rec140",
+          "fingerprint": "0bf06c7e4af241e138d42645c0eb4bb776c5985aaebe9864dc008eb42759ffde"
+        },
+        {
+          "unit_id": "GDPR.Art6.4",
+          "fingerprint": "86cd80e45ea92f45af432cad018a3406f1fd560bca3821d43e7db6974ad2d4a3"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-003",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "Our AI system will systematically and extensively profile people, and that profiling will be used to make decisions with legal effects on them. When do we need to carry out a data protection impact assessment under the GDPR, and do we include the full assessment or just a summary in the applicable AI Act documentation?",
+      "reference_answer": "The controller must carry out a data protection impact assessment before processing because the system systematically and extensively profiles people and uses that profiling as the basis for decisions with legal effects. Where applicable, the AI Act requires a summary of the assessment, not the full assessment, in the documentation.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art35.1",
+          "fingerprint": "b20cfe2bd6c3c5510c099b54694f6188d0d0a539d84c1748292213b4f31083c2"
+        },
+        {
+          "unit_id": "GDPR.Art35.3.a",
+          "fingerprint": "049a831275e4b29cf6912a37a0e229ab009b88b6262474f9bccdcf95d5804074"
+        },
+        {
+          "unit_id": "AIA.AnnexVIII.SecC.5",
+          "fingerprint": "ab20b35df24c2d43f1655f2630d05907339060cc53347ca8a6792aeebdd4ca49"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.AnnexVIII.SecC.5",
+          "fingerprint": "ab20b35df24c2d43f1655f2630d05907339060cc53347ca8a6792aeebdd4ca49"
+        },
+        {
+          "unit_id": "GDPR.Art35",
+          "fingerprint": "e6bcfae79cdc93246e2e759ff7d449bd1b473f1a6b3940ae0db29c14514c2e23"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-004",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "Can we classify a dataset as non-personal under the EU AI Act if it contains no names, but its location data and online identifiers let us indirectly identify the people it describes?",
+      "reference_answer": "No. The GDPR treats information relating to someone who can be identified indirectly through location data or online identifiers as personal data. The EU AI Act defines non-personal data as data other than personal data under the GDPR.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art3.51",
+          "fingerprint": "fdb79d6fd6cdfbc4743513ed4af944be73f99a8754203431745493a867d67f6c"
+        },
+        {
+          "unit_id": "GDPR.Art4.1",
+          "fingerprint": "c102a090331ee01222fb0a46c50238f6ca00db7f5a9cd220d9c03486b43cd9c9"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art3.51",
+          "fingerprint": "fdb79d6fd6cdfbc4743513ed4af944be73f99a8754203431745493a867d67f6c"
+        },
+        {
+          "unit_id": "GDPR.Art4.1",
+          "fingerprint": "c102a090331ee01222fb0a46c50238f6ca00db7f5a9cd220d9c03486b43cd9c9"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-005",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "We're planning an AI sandbox experiment that will systematically monitor a publicly accessible area on a large scale. What assessment do we need before processing starts, and what must we have in place during the experiment to detect and respond to high risks to people's rights and freedoms?",
+      "reference_answer": "The controller must carry out a data protection impact assessment before processing begins because the experiment involves systematic, large-scale monitoring of a publicly accessible area. During the experiment, effective monitoring mechanisms must detect emerging high risks to data subjects’ rights and freedoms, and response mechanisms must promptly mitigate those risks and stop processing where necessary.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art59.1.c",
+          "fingerprint": "0c4a44ff5deaf7c0bbcfffa0155ec61a007bee28af13a8a737942c631c6bb221"
+        },
+        {
+          "unit_id": "GDPR.Art35.1",
+          "fingerprint": "b20cfe2bd6c3c5510c099b54694f6188d0d0a539d84c1748292213b4f31083c2"
+        },
+        {
+          "unit_id": "GDPR.Art35.3.c",
+          "fingerprint": "4c22ce19168111aef6dbf7d2a4dfca786c6dd9eeedcc99c26de1b9a7ac6f7f2a"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art59.1.c",
+          "fingerprint": "0c4a44ff5deaf7c0bbcfffa0155ec61a007bee28af13a8a737942c631c6bb221"
+        },
+        {
+          "unit_id": "GDPR.Art35",
+          "fingerprint": "e6bcfae79cdc93246e2e759ff7d449bd1b473f1a6b3940ae0db29c14514c2e23"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-006",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "Our AI tool uses employees’ personal data to automatically predict their performance at work. Does that count as profiling under the EU AI Act, and which GDPR criteria determine the answer?",
+      "reference_answer": "Yes. The EU AI Act adopts the GDPR definition of profiling, which covers automated processing of personal data to evaluate personal aspects of a natural person, including predicting their performance at work.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Art3.52",
+          "fingerprint": "882d182b77c24285240a6f879482350cc3953c1aa5f2067d80085621c6fe68df"
+        },
+        {
+          "unit_id": "GDPR.Art4.4",
+          "fingerprint": "0f72b7a6185fc165a8a9589f54334ed364a3254aa966223426628417ce0b16ea"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art3.52",
+          "fingerprint": "882d182b77c24285240a6f879482350cc3953c1aa5f2067d80085621c6fe68df"
+        },
+        {
+          "unit_id": "GDPR.Art4.4",
+          "fingerprint": "0f72b7a6185fc165a8a9589f54334ed364a3254aa966223426628417ce0b16ea"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-007",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "We provide a high-risk AI system and want to use sensitive personal data to detect and correct bias. When does the AI Act say this should be possible, and what does the GDPR require of the law that permits the processing?",
+      "reference_answer": "The AI Act says providers should be able to process special categories of personal data for bias detection and correction only exceptionally, to the extent strictly necessary, with appropriate safeguards for individuals’ fundamental rights and freedoms and in compliance with all applicable conditions. Under the GDPR, the processing must be necessary for reasons of substantial public interest and based on Union or Member State law that is proportionate to the aim, respects the essence of the right to data protection, and provides suitable and specific measures to safeguard data subjects’ fundamental rights and interests.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Rec70",
+          "fingerprint": "02554606ec01851bffbf0b14d2f24ce973ecf07df7ed19798c2bf8c4b08fd056"
+        },
+        {
+          "unit_id": "GDPR.Art9.2.g",
+          "fingerprint": "bc82b340edd5b925294f6768da4aec685b014c553188da4d68475986021909ee"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Rec70",
+          "fingerprint": "02554606ec01851bffbf0b14d2f24ce973ecf07df7ed19798c2bf8c4b08fd056"
+        },
+        {
+          "unit_id": "GDPR.Art9.2.g",
+          "fingerprint": "bc82b340edd5b925294f6768da4aec685b014c553188da4d68475986021909ee"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-008",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "We’re reviewing an AI tool that analyzes faces to recognize emotions. Does that purpose alone make the data it produces biometric data under the AI Act, and what does the GDPR definition require us to check?",
+      "reference_answer": "The AI Act notes that biometric data can be used to recognize emotions and says to interpret the term in light of the GDPR definition, among others, so emotion recognition alone is not enough. Under the GDPR definition, check whether the data are personal data resulting from specific technical processing of a person’s physical, physiological or behavioural characteristics and whether they allow or confirm that person’s unique identification.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Rec14",
+          "fingerprint": "e23a383b2bf87238cf7e7df07e26af955d4fadcbe918d75f99f7dd1be77c4f56"
+        },
+        {
+          "unit_id": "GDPR.Art4.14",
+          "fingerprint": "74b10ba6af47e3110b7c03f21e77d0c2ee788df20ce95eace16d8cd09da7b247"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Rec14",
+          "fingerprint": "e23a383b2bf87238cf7e7df07e26af955d4fadcbe918d75f99f7dd1be77c4f56"
+        },
+        {
+          "unit_id": "GDPR.Art4.14",
+          "fingerprint": "74b10ba6af47e3110b7c03f21e77d0c2ee788df20ce95eace16d8cd09da7b247"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-009",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "We’re the controller and plan to deploy a high-risk AI system to systematically and extensively profile people and use those profiles to make decisions that have legal effects on them. Do we need to carry out a data protection impact assessment before processing begins, and what information supplied with the AI system must we use to carry it out?",
+      "reference_answer": "Yes. The GDPR requires a data protection impact assessment before processing begins when systematic and extensive automated profiling is used as the basis for decisions that have legal effects on people. To meet that obligation, the AI Act requires the deployer to use the information provided under its transparency requirements.",
+      "expected_units": [
+        {
+          "unit_id": "GDPR.Art35.1",
+          "fingerprint": "b20cfe2bd6c3c5510c099b54694f6188d0d0a539d84c1748292213b4f31083c2"
+        },
+        {
+          "unit_id": "GDPR.Art35.3.a",
+          "fingerprint": "049a831275e4b29cf6912a37a0e229ab009b88b6262474f9bccdcf95d5804074"
+        },
+        {
+          "unit_id": "AIA.Art26.9",
+          "fingerprint": "803547f25a70ba9103eb26b2b2eb64f9d5192cebe3c729905fe20bfc0d0daaed"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Art26.9",
+          "fingerprint": "803547f25a70ba9103eb26b2b2eb64f9d5192cebe3c729905fe20bfc0d0daaed"
+        },
+        {
+          "unit_id": "GDPR.Art35",
+          "fingerprint": "e6bcfae79cdc93246e2e759ff7d449bd1b473f1a6b3940ae0db29c14514c2e23"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "cross-regulation-010",
+      "version": 1,
+      "category": "cross-regulation",
+      "question": "We're considering a remote facial recognition system for staff access, not law enforcement. What does the AI Act say about past decisions by data protection authorities on this kind of use, and what makes our processing fall under the GDPR's ban on biometric data processing?",
+      "reference_answer": "The AI Act notes that national data protection authorities have already issued decisions prohibiting remote biometric identification for non-law-enforcement purposes. The GDPR prohibition applies because the system processes biometric data to uniquely identify individual staff members, subject to limited exceptions.",
+      "expected_units": [
+        {
+          "unit_id": "AIA.Rec39",
+          "fingerprint": "3eb7ca9ba9de50e5be13742d226f2e1241dfb0e47b219b8fcb4896b31f8131df"
+        },
+        {
+          "unit_id": "GDPR.Art9.1",
+          "fingerprint": "f63fc7ab7cab0aa84647af7ff550b04c6c8537efb5eff5197a86ce52608ac16a"
+        }
+      ],
+      "seed_units": [
+        {
+          "unit_id": "AIA.Rec39",
+          "fingerprint": "3eb7ca9ba9de50e5be13742d226f2e1241dfb0e47b219b8fcb4896b31f8131df"
+        },
+        {
+          "unit_id": "GDPR.Art9.1",
+          "fingerprint": "f63fc7ab7cab0aa84647af7ff550b04c6c8537efb5eff5197a86ce52608ac16a"
+        }
+      ],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-001",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "We're planning a clinical investigation of an AI-enabled medical device in the EU. What documents does the Medical Device Regulation require us to submit with our application?",
+      "reference_answer": "The EU AI Act and the GDPR do not specify which documents the Medical Device Regulation requires for a clinical investigation application.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-002",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "We run an online marketplace where third-party sellers list products for EU consumers. What seller information does the Digital Services Act require us to collect and verify before we let a seller list products?",
+      "reference_answer": "Neither the EU AI Act nor the GDPR specifies what seller information online marketplaces must collect and verify under the Digital Services Act. That requirement is addressed by the Digital Services Act itself.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-003",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "What is the name of the Spanish national authority responsible for supervising AI systems under the EU AI Act?",
+      "reference_answer": "Neither the EU AI Act nor the GDPR names the Spanish authority responsible for supervising AI systems under the EU AI Act.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-004",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "We're updating our privacy notice for UK customers. What changes does the UK's post-Brexit data protection law require us to make to our EU privacy notice?",
+      "reference_answer": "The EU AI Act and the EU GDPR do not specify what changes UK data protection law requires for a privacy notice directed at UK customers.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-005",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "Under the Cyber Resilience Act, how long do we have to provide security updates for our software after we stop selling it?",
+      "reference_answer": "The EU AI Act and the GDPR do not specify how long the Cyber Resilience Act requires software vendors to provide security updates.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-006",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "What annual salary does a member of the European Data Protection Board receive for serving on the Board?",
+      "reference_answer": "Neither the EU AI Act nor the GDPR specifies a salary for members of the European Data Protection Board.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-007",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "Our company plans to pilot an AI hiring tool in March and roll it out to all EU offices in September. What exact date do we need to be compliant with both the EU AI Act and the GDPR?",
+      "reference_answer": "The EU AI Act and the GDPR do not give a company-specific compliance date for this rollout. The pilot and rollout schedule alone is not enough to determine when each applicable obligation begins.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-008",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "If a cyber incident disrupts our AI service, what reports do we have to submit under NIS2, who receives them, and what are the deadlines?",
+      "reference_answer": "The EU AI Act and the GDPR do not set out NIS2’s incident reporting requirements, including what to report, whom to notify, or when.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-009",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "We provide cloud services to EU banks. What information does DORA require us to include in our contracts with those banks about where we process and store their data?",
+      "reference_answer": "The EU AI Act and the GDPR do not specify what DORA requires financial ICT providers to include in their contracts about data processing and storage locations.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    },
+    {
+      "id": "unanswerable-010",
+      "version": 1,
+      "category": "unanswerable",
+      "question": "We're preparing to launch a generative AI chatbot in mainland China. What filings, if any, does Chinese law require before we make it publicly available?",
+      "reference_answer": "The EU AI Act and the GDPR do not specify what filings Chinese law requires before a generative AI chatbot is launched in mainland China.",
+      "expected_units": [],
+      "seed_units": [],
+      "origin": "llm",
+      "reviewed": false
+    }
+  ]
+}
