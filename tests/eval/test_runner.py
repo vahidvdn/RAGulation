@@ -9,6 +9,7 @@ from langchain_core.exceptions import ModelAuthenticationError
 from ragulation.eval.gold import GoldSet
 from ragulation.eval.judge import CorrectnessVerdict
 from ragulation.eval.pipelines import AbstainPipeline, OraclePipeline
+from ragulation.eval.progress import Progress
 from ragulation.eval.runner import run_pipeline
 from ragulation.ingest.models import Unit
 from ragulation.pipelines import Answer, Citation
@@ -132,3 +133,16 @@ def test_a_rejected_api_key_in_the_pipeline_stops_the_run(
 ) -> None:
     with pytest.raises(ModelAuthenticationError):
         run_pipeline(_NoKeyPipeline(), gold, units, judge)
+
+
+def test_reports_progress_for_answering_and_judging(
+    gold: GoldSet, units: dict[str, Unit], judge: FakeJudge
+) -> None:
+    seen: list[Progress] = []
+    run_pipeline(OraclePipeline(gold), gold, units, judge, on_progress=seen.append)
+    total = len(gold.questions)
+    to_judge = sum(q.category != "unanswerable" for q in gold.questions)
+    assert seen == [
+        *(Progress("Answering", n, total) for n in range(total + 1)),
+        *(Progress("Judging", n, to_judge) for n in range(to_judge + 1)),
+    ]

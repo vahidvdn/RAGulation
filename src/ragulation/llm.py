@@ -25,12 +25,18 @@ from langchain_core.exceptions import (
 from ragulation.config import Settings, get_settings
 
 # USD per million (input, output) tokens, keyed by model name without the
-# "provider:" prefix. Haiku 5.5 costs more for prompts over 100K tokens; we
-# never send prompts that long, so the table keeps just the base price.
+# "provider:" prefix. Some models cost more for very long prompts (Haiku 5.5
+# over 100K tokens, GPT-6 over 272K); we never send prompts that long, so the
+# table keeps just the base price.
 PRICES_PER_MILLION: dict[str, tuple[float, float]] = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
+    # https://developers.openai.com/api/docs/pricing
+    "gpt-6.3-astra": (8.00, 40.00),
+    "gpt-6.2-sol": (2.00, 10.00),
+    "gpt-6.1-terra": (1.00, 5.00),
+    "gpt-6-luna": (0.10, 0.50),
 }
 
 
@@ -116,8 +122,8 @@ class UsageCallback(BaseCallbackHandler):
 # these checks work for any provider, not only Anthropic.
 
 _KEY_HINT = (
-    "Set your provider's API key, e.g. ANTHROPIC_API_KEY=... in .env "
-    "(or run `ant auth login`), then try again."
+    "Set the key for your model's provider in .env (OPENAI_API_KEY or "
+    "ANTHROPIC_API_KEY), then try again."
 )
 
 
@@ -160,7 +166,15 @@ def get_chat_model(model: str | None = None, **kwargs: Any) -> Any:
     from langchain.chat_models import init_chat_model
 
     settings = get_settings()
-    return init_chat_model(model or settings.chat_model, callbacks=[UsageCallback()], **kwargs)
+    name = model or settings.chat_model
+    try:
+        return init_chat_model(name, callbacks=[UsageCallback()], **kwargs)
+    except Exception as error:
+        # OpenAI's client refuses to be created without a key, and raises its own
+        # error class. Convert it, so callers see one error for "no API key".
+        if "Missing credentials" in str(error):
+            raise ModelAuthenticationError(f"No API key for {name}") from error
+        raise
 
 
 def get_worker_model(**kwargs: Any) -> Any:

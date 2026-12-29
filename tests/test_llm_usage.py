@@ -25,6 +25,7 @@ def test_cost_uses_the_price_table() -> None:
     assert cost_usd("claude-haiku-5-5", 1_000_000, 1_000_000) == pytest.approx(0.60)
     # A "provider:model" string works too.
     assert cost_usd("anthropic:claude-opus-5-5", 500_000, 0) == pytest.approx(2.00)
+    assert cost_usd("openai:gpt-6.2-sol", 1_000_000, 1_000_000) == pytest.approx(12.00)
 
 
 def test_unknown_models_cost_nothing() -> None:

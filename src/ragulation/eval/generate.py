@@ -20,7 +20,7 @@ Drafting and checking run up to 10 candidates at once: nothing is timed here.
 
 import random
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from dataclasses import dataclass
@@ -38,6 +38,7 @@ from ragulation.eval.gold import (
     corpus_hashes,
     fingerprint,
 )
+from ragulation.eval.progress import OnProgress, Progress, ignore_progress
 from ragulation.eval.scoring import is_within, to_article_level
 from ragulation.ingest.corpus import Corpus, full_text
 from ragulation.ingest.models import Unit, is_unit_id
@@ -244,6 +245,23 @@ def is_near_duplicate(question: str, accepted: list[str]) -> bool:
 # --- The loop ---------------------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class Rejection:
+    """A draft that failed one of the four checks, and why."""
+
+    category: Category
+    question: str
+    reason: str
+
+
+# `(rejection: Rejection) => void` in TypeScript.
+OnReject = Callable[[Rejection], None]
+
+
+def ignore_rejection(rejection: Rejection) -> None:
+    """The default callback: do nothing."""
+
+
 def generate_gold(
     corpus: Corpus,
     drafter: Drafter,
@@ -253,6 +271,8 @@ def generate_gold(
     targets: dict[Category, int] = TARGETS,
     max_workers: int = 10,
     max_attempts_per_question: int = 4,
+    on_progress: OnProgress = ignore_progress,
+    on_reject: OnReject = ignore_rejection,
 ) -> GoldSet:
     rng = random.Random(seed)
     questions: list[GoldQuestion] = []
@@ -271,6 +291,8 @@ def generate_gold(
                 pool,
                 accepted_so_far,
                 max_attempts=target * max_attempts_per_question,
+                on_progress=on_progress,
+                on_reject=on_reject,
             )
             questions += [
                 _to_gold_question(f"{category}-{n:03d}", question_seed, draft, corpus.units)
@@ -296,9 +318,13 @@ def _fill_category(
     pool: ThreadPoolExecutor,
     accepted_so_far: list[str],
     max_attempts: int,
+    on_progress: OnProgress,
+    on_reject: OnReject,
 ) -> list[tuple[Seed, Draft]]:
     accepted: list[tuple[Seed, Draft]] = []
     attempts = 0
+    rejected = 0
+    on_progress(Progress(category, 0, target))
     while len(accepted) < target:
         # Try as many seeds as we still need, all at once. `islice(it, n)` takes
         # the next n items from an iterator, like a lazy `.slice(0, n)`.
@@ -316,29 +342,37 @@ def _fill_category(
             pool.submit(copy_context().run, _draft_and_check, s, corpus, drafter) for s in batch
         ]
         for seed, future in zip(batch, futures, strict=True):
-            draft = future.result()  # waits for that task, like `await promise`
-            if draft is None or len(accepted) >= target:
-                continue
-            if is_near_duplicate(draft.question, accepted_so_far):
-                continue
-            accepted.append((seed, draft))
-            accepted_so_far.append(draft.question)
+            draft, problem = future.result()  # waits for that task, like `await promise`
+            if problem is None and is_near_duplicate(draft.question, accepted_so_far):
+                problem = "too similar to an accepted question"
+            if problem is not None:
+                rejected += 1
+                on_reject(Rejection(category, draft.question, problem))
+            else:
+                accepted.append((seed, draft))
+                accepted_so_far.append(draft.question)
+            on_progress(Progress(category, len(accepted), target, rejected))
     return accepted
 
 
-def _draft_and_check(seed: Seed, corpus: Corpus, drafter: Drafter) -> Draft | None:
-    """Draft one question and run checks 1, 2 and 4. None means rejected."""
+def _draft_and_check(seed: Seed, corpus: Corpus, drafter: Drafter) -> tuple[Draft, str | None]:
+    """Draft one question and run checks 1, 2 and 4.
+
+    Returns the draft and what's wrong with it (None if it passed).
+    """
     if seed.category == "unanswerable":
         context = f"TOPIC: {seed.topic}"
     else:
         context = render_units(seed.unit_ids, corpus.units)
     draft = drafter.draft(seed, context)
-    if structural_problem(draft, seed, corpus.units):
-        return None
+    problem = structural_problem(draft, seed, corpus.units)
+    if problem is not None:
+        return draft, problem
     if seed.category == "unanswerable":
         # Check against the Units most likely to answer it.
         context = render_units(keyword_search(draft.question, corpus), corpus.units)
-    return draft if drafter.verify(seed, draft, context).ok else None
+    verdict = drafter.verify(seed, draft, context)
+    return draft, None if verdict.ok else f"the second model check said: {verdict.reason}"
 
 
 def _to_gold_question(qid: str, seed: Seed, draft: Draft, units: dict[str, Unit]) -> GoldQuestion:

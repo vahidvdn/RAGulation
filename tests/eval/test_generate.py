@@ -7,12 +7,14 @@ from langchain_core.messages import AIMessage
 from ragulation.eval.generate import (
     Draft,
     GenerationError,
+    Rejection,
     Seed,
     Verification,
     generate_gold,
     is_near_duplicate,
     structural_problem,
 )
+from ragulation.eval.progress import Progress
 from ragulation.ingest.corpus import Corpus
 from ragulation.ingest.models import CrossReference, Manifest, Source, Unit
 from ragulation.llm import UsageCallback, track_usage
@@ -115,6 +117,71 @@ def test_same_seed_picks_the_same_seed_units(corpus: Corpus) -> None:
     first = generate_gold(corpus, FakeDrafter(), model="fake", seed=7, targets=SMALL)
     second = generate_gold(corpus, FakeDrafter(), model="fake", seed=7, targets=SMALL)
     assert [q.seed_units for q in first.questions] == [q.seed_units for q in second.questions]
+
+
+class RejectsFirstDraft(FakeDrafter):
+    def __init__(self) -> None:
+        super().__init__()
+        self.verified = 0
+
+    def verify(self, seed: Seed, draft: Draft, context: str) -> Verification:
+        self.verified += 1
+        return Verification(ok=self.verified > 1, reason="only the first one fails")
+
+
+def test_reports_progress_and_rejected_drafts(corpus: Corpus) -> None:
+    seen: list[Progress] = []
+    generate_gold(
+        corpus,
+        RejectsFirstDraft(),
+        model="fake",
+        targets={"unanswerable": 2},
+        max_workers=1,
+        on_progress=seen.append,
+    )
+    assert seen == [
+        Progress("unanswerable", done=0, total=2),
+        Progress("unanswerable", done=0, total=2, rejected=1),
+        Progress("unanswerable", done=1, total=2, rejected=1),
+        Progress("unanswerable", done=2, total=2, rejected=1),
+    ]
+
+
+def test_reports_why_a_draft_was_rejected(corpus: Corpus) -> None:
+    rejections: list[Rejection] = []
+    generate_gold(
+        corpus,
+        RejectsFirstDraft(),
+        model="fake",
+        targets={"unanswerable": 1},
+        max_workers=1,
+        on_reject=rejections.append,
+    )
+    assert len(rejections) == 1
+    assert rejections[0].category == "unanswerable"
+    assert rejections[0].question.startswith("What does")
+    assert "only the first one fails" in rejections[0].reason
+
+
+class SameQuestionTwice(FakeDrafter):
+    def draft(self, seed: Seed, context: str) -> Draft:
+        draft = super().draft(seed, context)
+        if self.count <= 2:
+            return draft.model_copy(update={"question": "Is this the same question?"})
+        return draft
+
+
+def test_reports_near_duplicates_as_the_reason(corpus: Corpus) -> None:
+    rejections: list[Rejection] = []
+    generate_gold(
+        corpus,
+        SameQuestionTwice(),
+        model="fake",
+        targets={"unanswerable": 2},
+        max_workers=1,
+        on_reject=rejections.append,
+    )
+    assert [r.reason for r in rejections] == ["too similar to an accepted question"]
 
 
 class RejectingVerifier(FakeDrafter):

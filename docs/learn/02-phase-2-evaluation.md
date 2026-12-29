@@ -35,7 +35,17 @@ flowchart TD
 
 The top box makes the exam once. The bottom box runs it, once for each pipeline you want to test. A draft that fails a check is thrown away and the script tries another seed.
 
-Try it (needs Anthropic credentials: `ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`):
+This guide says "Opus" for the model that writes questions and "Haiku" for the Judge, because those are the defaults. Both are settings. To use OpenAI, put this in `.env`:
+
+```
+OPENAI_API_KEY=...
+RAGULATION_CHAT_MODEL=openai:gpt-6.2-sol    # writes the questions
+RAGULATION_WORKER_MODEL=openai:gpt-6-luna   # the Judge
+```
+
+Keep the Judge the same across Runs you want to compare: a different Judge may grade differently.
+
+Try it (needs an API key for the provider you chose):
 
 ```bash
 uv run ragulation eval generate              # ~50 questions, ~2-3 Opus calls each
@@ -59,6 +69,7 @@ The files are listed in the order they're used: first the ones that **make** the
 | `eval/scoring.py` | Checks the citations: compares the Units the pipeline cited with the Units it should have cited. Gives a Strict score (exact Unit) and an Article-level score (right Article is enough). No LLM involved. | pure functions like `compare(cited, expected)` |
 | `eval/judge.py` | Checks the answer with Haiku: does it reach the same conclusion as the reference answer (Correctness), and is every claim backed by the cited text (Faithfulness)? | a service class wrapping an API call |
 | `eval/results.py` | Saves the Run as JSON (for code) and a Markdown table (for people) in `evals/results/<pipeline>/`. | a report formatter |
+| `eval/progress.py` | Lets the two long commands report "7 of 15 done" while they work. The eval code only calls a function; `cli.py` decides to draw that as progress bars. | an `onProgress` callback |
 | `eval/pipelines.py` | Two fake pipelines to test the harness itself: `oracle` always gives the reference answer (should score perfectly), `abstain` always says "I don't know" (should score only on Unanswerable questions). Also maps each name to its pipeline so the CLI can find it. | a plugin map `{ oracle: ..., abstain: ... }` |
 | **Shared** | | |
 | `llm.py` | Now also counts tokens and cost. Wrap code in `with track_usage() as tracker:` and `tracker.cost_usd` tells you what it cost. Pipelines don't have to do anything. | middleware that counts every request |
@@ -178,7 +189,8 @@ LangChain turns every provider's errors into its own classes (`ModelAuthenticati
 
 - `is_credentials_error(error)` is true when the API key is missing, empty or rejected. The runner normally records an error and moves on to the next question, but a bad key would fail all 50 questions the same way. So for this error it stops the Run at once instead of writing a report full of zeros.
 - `describe_model_error(error)` turns the error into one plain sentence. `cli.py` wraps each command in `with _explain_model_errors():`, so you see `Error: The model API did not accept the API key ...` instead of a 400-line traceback. Any other exception is a bug in our code, so it still shows the full traceback.
-- An empty key is a special case. The HTTP client refuses to send the header `Authorization: Bearer ` with nothing after it, so the error looks like a *connection* problem. `is_credentials_error` spots this by looking for "Bearer" in the error's cause chain. (`raise X from Y` stores Y as `X.__cause__`, like `new Error(msg, { cause })` in JS.)
+- A missing OpenAI key fails even earlier: OpenAI's client refuses to be created without one. `get_chat_model()` converts that into a `ModelAuthenticationError`, so it's handled like any other bad key.
+- An empty Anthropic key is a special case. The HTTP client refuses to send the header `Authorization: Bearer ` with nothing after it, so the error looks like a *connection* problem. `is_credentials_error` spots this by looking for "Bearer" in the error's cause chain. (`raise X from Y` stores Y as `X.__cause__`, like `new Error(msg, { cause })` in JS.)
 
 ---
 
@@ -210,6 +222,19 @@ Rules worth knowing:
 - The Judge's cost is reported separately and never counted against the pipeline.
 
 `run_pipeline(..., *, limit=None, ...)`: the bare `*` means every argument after it must be passed by name (`limit=5`), like an options object in TS.
+
+### Showing progress
+
+Both commands take minutes, so they show one live bar per step:
+
+```
+✓ lookup           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15/15 0:01:10 1 rejected, $0.12 so far
+⠹ multi-hop        ━━━━━━━━━━━━━━                  7/15 0:00:40 2 rejected, $0.21 so far
+```
+
+"Rejected" counts drafts that failed one of the four checks and were replaced. When the command ends, it lists each rejected question with the reason, also when it gives up because too few drafts passed. `eval run` shows two bars: Answering, then Judging.
+
+`generate.py` and `runner.py` know nothing about terminals. They call `on_progress(Progress(step, done, total))`, and `_progress_bars()` in `cli.py` draws it with the `rich` library (like `ora` plus `cli-progress` in Node). Tests pass `on_progress=seen.append` instead and check the collected list. The bars go to stderr, so `ragulation eval run ... > report.txt` still gives a clean file.
 
 ---
 

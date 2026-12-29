@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 
 from ragulation.eval.gold import CATEGORIES, GoldQuestion, GoldSet
 from ragulation.eval.judge import Judge
+from ragulation.eval.progress import OnProgress, Progress, ignore_progress
 from ragulation.eval.results import ResultRow, RunResult, RunSummary, Scores
 from ragulation.eval.scoring import SCORING_VERSION, score_citations
 from ragulation.ingest.corpus import full_text
@@ -33,12 +34,17 @@ def run_pipeline(
     limit: int | None = None,
     max_workers: int = 10,
     clock: Callable[[], float] = time.perf_counter,
+    on_progress: OnProgress = ignore_progress,
 ) -> RunResult:
     started_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     questions = gold.questions[:limit] if limit else gold.questions
 
-    rows = [_answer(pipeline, question, clock) for question in questions]
-    judge_usage = _judge_all(rows, questions, units, judge, max_workers)
+    on_progress(Progress("Answering", 0, len(questions)))
+    rows: list[ResultRow] = []
+    for question in questions:
+        rows.append(_answer(pipeline, question, clock))
+        on_progress(Progress("Answering", len(rows), len(questions)))
+    judge_usage = _judge_all(rows, questions, units, judge, max_workers, on_progress)
 
     return RunResult(
         pipeline=pipeline.name,
@@ -112,6 +118,7 @@ def _judge_all(
     units: dict[str, Unit],
     judge: Judge,
     max_workers: int,
+    on_progress: OnProgress,
 ) -> UsageTracker:
     """Fill in correctness and Faithfulness for every row that needs them."""
     # `zip` pairs items up, like iterating two arrays with one index.
@@ -143,14 +150,17 @@ def _judge_all(
         return usage
 
     total = UsageTracker()
+    on_progress(Progress("Judging", 0, len(pending)))
     # A pool of worker threads, like `p-limit(max_workers)` in Node. `pool.map`
     # runs `judge_one` on each pair and gives back the results in order.
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         # `judge_one(*pair)` spreads the (row, question) tuple into two
         # arguments, like `judgeOne(...pair)` in JS.
-        for usage in pool.map(lambda pair: judge_one(*pair), pending):
+        results = pool.map(lambda pair: judge_one(*pair), pending)
+        for done, usage in enumerate(results, start=1):
             for model, (input_tokens, output_tokens) in usage.by_model.items():
                 total.add(model, input_tokens, output_tokens)
+            on_progress(Progress("Judging", done, len(pending)))
     return total
 
 

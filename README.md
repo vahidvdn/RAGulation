@@ -20,7 +20,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```bash
 make install            # uv sync
-cp .env.example .env    # then add credentials: `ant auth login` or ANTHROPIC_API_KEY
+cp .env.example .env    # then add ANTHROPIC_API_KEY or OPENAI_API_KEY, and pick the models
 make up                 # starts Qdrant + Neo4j
 make check              # lint + typecheck + tests
 make fetch              # download the AI Act + GDPR into data/raw/

@@ -1,16 +1,19 @@
 """`ragulation` command-line entry point."""
 
 import hashlib
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 from dotenv import load_dotenv
 
 from ragulation import __version__
 from ragulation.config import get_settings
+
+if TYPE_CHECKING:  # like `import type { OnProgress }` in TypeScript
+    from ragulation.eval.progress import OnProgress
 
 app = typer.Typer(no_args_is_help=True, help="RAGulation: Classic vs Graph vs Agentic RAG.")
 
@@ -26,8 +29,8 @@ app.add_typer(eval_app, name="eval")
 def main() -> None:
     """Runs before every command."""
     # Copy `.env` into the process environment (without overriding variables
-    # that are already set), so LangChain and the Anthropic SDK see
-    # ANTHROPIC_API_KEY and LANGSMITH_* too. pydantic-settings reads `.env`
+    # that are already set), so the provider SDKs see
+    # OPENAI_API_KEY, ANTHROPIC_API_KEY and LANGSMITH_* too. pydantic-settings reads `.env`
     # for our own settings only.
     load_dotenv()
 
@@ -62,6 +65,51 @@ def _explain_model_errors() -> Iterator[None]:
             raise
         typer.echo(f"Error: {message}", err=True)
         raise typer.Exit(code=1) from error
+
+
+@contextmanager
+def _progress_bars(cost_so_far: Callable[[], float] | None = None) -> Iterator["OnProgress"]:
+    """Draw one live progress bar per step while the `with` block runs.
+
+    Gives the block a callback to pass on as `on_progress`. The bars go to
+    stderr, so redirecting the output to a file still gives a clean file.
+    """
+    from rich.console import Console
+    from rich.progress import (
+        BarColumn,
+        MofNCompleteColumn,
+        SpinnerColumn,
+        TaskID,
+        TextColumn,
+        TimeElapsedColumn,
+    )
+    from rich.progress import Progress as Bars
+
+    from ragulation.eval.progress import Progress
+
+    bars = Bars(
+        SpinnerColumn(finished_text="✓"),
+        TextColumn("{task.description:<16}"),
+        BarColumn(bar_width=30),
+        MofNCompleteColumn(),  # "7/15"
+        TimeElapsedColumn(),
+        TextColumn("{task.fields[note]}"),
+        console=Console(stderr=True),
+    )
+    tasks: dict[str, TaskID] = {}
+
+    def show(progress: Progress) -> None:
+        if progress.step not in tasks:
+            tasks[progress.step] = bars.add_task(progress.step, total=progress.total, note="")
+        notes = []
+        if progress.rejected:
+            notes.append(f"{progress.rejected} rejected")
+        if cost_so_far is not None:
+            notes.append(f"${cost_so_far():.2f} so far")
+        bars.update(tasks[progress.step], completed=progress.done, note=", ".join(notes))
+
+    with bars:  # the spinner keeps turning even while we wait for the LLM
+        yield show
 
 
 def _data_dirs() -> tuple[Path, Path]:
@@ -116,7 +164,13 @@ def eval_generate(
         )
         raise typer.Exit(code=1)
 
-    from ragulation.eval.generate import LLMDrafter, generate_gold
+    from ragulation.eval.generate import (
+        TARGETS,
+        GenerationError,
+        LLMDrafter,
+        Rejection,
+        generate_gold,
+    )
     from ragulation.ingest.corpus import load_corpus
     from ragulation.llm import track_usage
 
@@ -132,8 +186,41 @@ def eval_generate(
 
     _, processed_dir = _data_dirs()
     corpus = load_corpus(processed_dir)
-    with _explain_model_errors(), track_usage() as usage:
-        gold = generate_gold(corpus, LLMDrafter(), model=settings.chat_model, seed=seed)
+    typer.echo(
+        f"Drafting {sum(TARGETS.values())} questions with {settings.chat_model}, up to 10 at once. "
+        "Each one is drafted, then checked; a rejected draft is replaced by a new one. "
+        "The file is saved only when all of them are done.",
+        err=True,
+    )
+    rejections: list[Rejection] = []
+    failure: GenerationError | None = None
+    with (
+        _explain_model_errors(),
+        track_usage() as usage,
+        # `lambda: x` is `() => x`: the bar asks for the cost each time it redraws a step.
+        _progress_bars(cost_so_far=lambda: usage.cost_usd) as show,
+    ):
+        try:
+            gold = generate_gold(
+                corpus,
+                LLMDrafter(),
+                model=settings.chat_model,
+                seed=seed,
+                on_progress=show,
+                on_reject=rejections.append,
+            )
+        except GenerationError as error:
+            failure = error  # shown below, once the progress bars are finished
+
+    if rejections:
+        typer.echo(f"\nRejected drafts ({len(rejections)}):", err=True)
+    for rejection in rejections:
+        typer.echo(f"- {rejection.category}: {rejection.question}", err=True)
+        typer.echo(f"  Reason: {rejection.reason}", err=True)
+    if failure is not None:
+        typer.echo(f"\nError: {failure} Nothing was saved.", err=True)
+        raise typer.Exit(code=1)
+
     save_gold(gold, path)
     typer.echo(f"{len(gold.questions)} questions -> {path} (cost ${usage.cost_usd:.2f})")
 
@@ -168,11 +255,17 @@ def eval_run(
         typer.echo(str(error), err=True)
         raise typer.Exit(code=1) from error
 
-    with _explain_model_errors():
-        result = run_pipeline(
-            PIPELINES[pipeline](gold), gold, corpus.units, LLMJudge(), limit=limit
-        )
     settings = get_settings()
+    typer.echo(f"Running {pipeline!r}. The Judge is {settings.worker_model}.", err=True)
+    with _explain_model_errors(), _progress_bars() as show:
+        result = run_pipeline(
+            PIPELINES[pipeline](gold),
+            gold,
+            corpus.units,
+            LLMJudge(),
+            limit=limit,
+            on_progress=show,
+        )
     # `model_copy(update=...)` returns a changed copy, like `{...result, models: ...}`.
     result = result.model_copy(
         update={

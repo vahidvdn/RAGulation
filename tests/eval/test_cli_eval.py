@@ -11,6 +11,7 @@ from typer.testing import CliRunner
 
 from ragulation.cli import app
 from ragulation.config import get_settings
+from ragulation.eval.generate import Draft, Seed, Verification
 from ragulation.eval.gold import GoldSet, corpus_hashes, gold_path, save_gold
 from ragulation.eval.judge import CorrectnessVerdict
 from ragulation.ingest.corpus import load_corpus
@@ -102,3 +103,25 @@ def test_run_explains_a_missing_api_key_and_writes_no_report(
     assert result.exit_code == 1
     assert "API key" in result.output
     assert not (evals_dir / "results").exists()
+
+
+class _RejectingDrafter:
+    def draft(self, seed: Seed, context: str) -> Draft:
+        return Draft(question="Why?", reference_answer="A.", expected_units=list(seed.unit_ids))
+
+    def verify(self, seed: Seed, draft: Draft, context: str) -> Verification:
+        return Verification(ok=False, reason="the text [Art 5] is silent")
+
+
+def test_generate_lists_rejection_reasons_even_when_it_gives_up(
+    evals_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RAGULATION_CHAT_MODEL", "fake:drafter")
+    monkeypatch.setenv("RAGULATION_WORKER_MODEL", "fake:judge")
+    get_settings.cache_clear()
+    monkeypatch.setattr("ragulation.eval.generate.LLMDrafter", _RejectingDrafter)
+    result = runner.invoke(app, ["eval", "generate"])
+    assert result.exit_code == 1
+    assert "the text [Art 5] is silent" in result.output
+    assert "only 0 of 15" in result.output
+    assert isinstance(result.exception, SystemExit)  # a message, not a traceback
