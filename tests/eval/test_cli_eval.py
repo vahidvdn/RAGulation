@@ -5,11 +5,14 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from fakes import FakeJudge
+from langchain_core.exceptions import ModelAuthenticationError
 from typer.testing import CliRunner
 
 from ragulation.cli import app
 from ragulation.config import get_settings
 from ragulation.eval.gold import GoldSet, corpus_hashes, gold_path, save_gold
+from ragulation.eval.judge import CorrectnessVerdict
 from ragulation.ingest.corpus import load_corpus
 
 PROCESSED = Path(__file__).parent.parent.parent / "data" / "processed"
@@ -64,3 +67,38 @@ def test_abstain_run_writes_json_and_markdown(evals_dir: Path, gold: GoldSet) ->
     assert data["models"]["judge"] == get_settings().worker_model
     assert len(data["gold_sha256"]) == 64
     assert json_files[0].with_suffix(".md").exists()
+
+
+class _NoKeyDrafter:
+    def draft(self, seed: object, context: str) -> object:
+        raise ModelAuthenticationError("invalid x-api-key")
+
+    def verify(self, seed: object, draft: object, context: str) -> object:
+        raise ModelAuthenticationError("invalid x-api-key")
+
+
+def test_generate_explains_a_missing_api_key_without_a_traceback(
+    evals_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("ragulation.eval.generate.LLMDrafter", _NoKeyDrafter)
+    result = runner.invoke(app, ["eval", "generate"])
+    assert result.exit_code == 1
+    assert "API key" in result.output
+    assert not isinstance(result.exception, ModelAuthenticationError)
+    assert not gold_path(evals_dir).exists()
+
+
+class _NoKeyJudge(FakeJudge):
+    def correctness(self, question: str, reference_answer: str, answer: str) -> CorrectnessVerdict:
+        raise ModelAuthenticationError("invalid x-api-key")
+
+
+def test_run_explains_a_missing_api_key_and_writes_no_report(
+    evals_dir: Path, gold: GoldSet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _save(gold, evals_dir, corpus_hashes(load_corpus(PROCESSED)))
+    monkeypatch.setattr("ragulation.eval.judge.LLMJudge", _NoKeyJudge)
+    result = runner.invoke(app, ["eval", "run", "--pipeline", "oracle"])
+    assert result.exit_code == 1
+    assert "API key" in result.output
+    assert not (evals_dir / "results").exists()

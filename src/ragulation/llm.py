@@ -15,6 +15,12 @@ from contextvars import ContextVar
 from typing import Any
 
 from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.exceptions import (
+    ModelAuthenticationError,
+    ModelConnectionError,
+    ModelError,
+    ModelPermissionDeniedError,
+)
 
 from ragulation.config import Settings, get_settings
 
@@ -103,6 +109,50 @@ class UsageCallback(BaseCallbackHandler):
                     continue
                 model = message.response_metadata.get("model_name", "unknown")
                 tracker.add(model, usage["input_tokens"], usage["output_tokens"])
+
+
+# --- Failed model calls -----------------------------------------------------------
+# LangChain turns each provider's errors into its own `ModelError` subclasses, so
+# these checks work for any provider, not only Anthropic.
+
+_KEY_HINT = (
+    "Set your provider's API key, e.g. ANTHROPIC_API_KEY=... in .env "
+    "(or run `ant auth login`), then try again."
+)
+
+
+def is_credentials_error(error: BaseException) -> bool:
+    """True when the API key is missing, empty or rejected.
+
+    Every later call would fail the same way, so a long job should stop at once
+    instead of recording the same failure for every question.
+    """
+    if isinstance(error, ModelAuthenticationError | ModelPermissionDeniedError):
+        return True
+    # An empty key never reaches the API: the HTTP client refuses to send the
+    # header `Authorization: Bearer ` and it surfaces as a "connection" error.
+    return isinstance(error, ModelConnectionError) and "Bearer" in _messages_in_chain(error)
+
+
+def describe_model_error(error: BaseException) -> str | None:
+    """Explain a failed model call in plain words, or None if `error` isn't one."""
+    if is_credentials_error(error):
+        return f"The model API did not accept the API key (missing, empty or wrong). {_KEY_HINT}"
+    if isinstance(error, ModelConnectionError):
+        return "Could not connect to the model API. Check your internet connection and try again."
+    if isinstance(error, ModelError):
+        return f"The model API returned an error: {error}"
+    return None
+
+
+def _messages_in_chain(error: BaseException) -> str:
+    # `raise X from Y` stores Y on `X.__cause__`, like `new Error(msg, { cause })` in JS.
+    messages = []
+    current: BaseException | None = error
+    while current is not None:
+        messages.append(str(current))
+        current = current.__cause__
+    return " | ".join(messages)
 
 
 def get_chat_model(model: str | None = None, **kwargs: Any) -> Any:

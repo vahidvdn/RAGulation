@@ -2,9 +2,12 @@
 
 import itertools
 
+import pytest
 from fakes import FakeJudge
+from langchain_core.exceptions import ModelAuthenticationError
 
 from ragulation.eval.gold import GoldSet
+from ragulation.eval.judge import CorrectnessVerdict
 from ragulation.eval.pipelines import AbstainPipeline, OraclePipeline
 from ragulation.eval.runner import run_pipeline
 from ragulation.ingest.models import Unit
@@ -104,3 +107,28 @@ def test_limit_runs_only_the_first_questions(
 ) -> None:
     result = run_pipeline(AbstainPipeline(), gold, units, judge, limit=2)
     assert [row.question_id for row in result.rows] == ["lookup-001", "cross-regulation-001"]
+
+
+class _NoKeyJudge(FakeJudge):
+    def correctness(self, question: str, reference_answer: str, answer: str) -> CorrectnessVerdict:
+        raise ModelAuthenticationError("invalid x-api-key")
+
+
+def test_a_rejected_api_key_stops_the_run_instead_of_scoring_zero(
+    gold: GoldSet, units: dict[str, Unit]
+) -> None:
+    # Every other call would fail the same way, so a report full of zeros is useless.
+    with pytest.raises(ModelAuthenticationError):
+        run_pipeline(OraclePipeline(gold), gold, units, _NoKeyJudge())
+
+
+class _NoKeyPipeline:
+    def answer(self, question: str) -> Answer:
+        raise ModelAuthenticationError("invalid x-api-key")
+
+
+def test_a_rejected_api_key_in_the_pipeline_stops_the_run(
+    gold: GoldSet, units: dict[str, Unit], judge: FakeJudge
+) -> None:
+    with pytest.raises(ModelAuthenticationError):
+        run_pipeline(_NoKeyPipeline(), gold, units, judge)

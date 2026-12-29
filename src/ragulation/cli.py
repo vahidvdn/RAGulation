@@ -1,6 +1,8 @@
 """`ragulation` command-line entry point."""
 
 import hashlib
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
 
@@ -41,6 +43,25 @@ def config() -> None:
     """Print the effective configuration, with secrets masked."""
     for key, value in get_settings().model_dump().items():
         typer.echo(f"{key} = {value}")
+
+
+@contextmanager
+def _explain_model_errors() -> Iterator[None]:
+    """Turn a failed model call into a short message instead of a long traceback.
+
+    Used as `with _explain_model_errors(): ...`. Other errors are bugs, so they
+    still show the full traceback.
+    """
+    from ragulation.llm import describe_model_error
+
+    try:
+        yield  # the body of the `with` block runs here
+    except Exception as error:
+        message = describe_model_error(error)
+        if message is None:
+            raise
+        typer.echo(f"Error: {message}", err=True)
+        raise typer.Exit(code=1) from error
 
 
 def _data_dirs() -> tuple[Path, Path]:
@@ -111,7 +132,7 @@ def eval_generate(
 
     _, processed_dir = _data_dirs()
     corpus = load_corpus(processed_dir)
-    with track_usage() as usage:
+    with _explain_model_errors(), track_usage() as usage:
         gold = generate_gold(corpus, LLMDrafter(), model=settings.chat_model, seed=seed)
     save_gold(gold, path)
     typer.echo(f"{len(gold.questions)} questions -> {path} (cost ${usage.cost_usd:.2f})")
@@ -147,7 +168,10 @@ def eval_run(
         typer.echo(str(error), err=True)
         raise typer.Exit(code=1) from error
 
-    result = run_pipeline(PIPELINES[pipeline](gold), gold, corpus.units, LLMJudge(), limit=limit)
+    with _explain_model_errors():
+        result = run_pipeline(
+            PIPELINES[pipeline](gold), gold, corpus.units, LLMJudge(), limit=limit
+        )
     settings = get_settings()
     # `model_copy(update=...)` returns a changed copy, like `{...result, models: ...}`.
     result = result.model_copy(

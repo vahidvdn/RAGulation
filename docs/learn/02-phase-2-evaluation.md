@@ -8,19 +8,32 @@ The words in bold are defined in [`GLOSSARY.md`](../../GLOSSARY.md) under "Evalu
 
 ## 1. The big picture
 
-```
-ragulation eval generate                 ragulation eval run --pipeline oracle
-  (Opus, once)                             (once per Run)
+```mermaid
+flowchart TD
+    subgraph GEN["ragulation eval generate (once)"]
+        direction TB
+        C[("Corpus, data/processed/<br/>aia.json + gdpr.json: the Units<br/>edges.json: the Cross-references<br/>manifest.json: source hashes")] --> S["Pick seed Units<br/>generate.py"]
+        S --> D["Opus drafts a question<br/>10 at once"]
+        D --> K{"4 checks pass?"}
+        K -- no --> S
+    end
 
-  data/processed/ ──► pick seed Units ──►  evals/gold/gold.json ──► pipeline.answer()  one at a time
-                      draft (Opus)                                  │
-                      check ×4                                      ▼
-                  ──► evals/gold/gold.json                        score citations (pure code)
-                                                                    Judge (Haiku)  10 at once
-                                                                    │
-                                                                    ▼
-                                                      evals/results/oracle/<time>.json + .md
+    K -- yes --> G[("Gold set<br/>evals/gold/gold.json")]
+    K -.- CHK["<b>The 4 checks</b><br/>1. Every cited Unit ID exists in the Corpus<br/>2. The cited Units match the seed Units<br/>(none outside them, none missing)<br/>3. Not a near-copy of an accepted question<br/>(less than 80% word overlap)<br/>4. A second Opus call confirms the text<br/>supports the answer. For Unanswerable:<br/>confirms the Corpus does not answer it"]
+
+    subgraph RUN["ragulation eval run --pipeline name (once per Run)"]
+        direction TB
+        A["pipeline.answer()<br/>one question at a time<br/>runner.py"] --> SC["Score citations<br/>scoring.py, plain code"]
+        A --> J["Judge: correctness + Faithfulness<br/>Haiku, 10 at once<br/>judge.py"]
+        SC --> R["Add up the scores<br/>runner.py"]
+        J --> R
+    end
+
+    G --> A
+    R --> OUT[("Report<br/>evals/results/name/time.json + .md<br/>results.py")]
 ```
+
+The top box makes the exam once. The bottom box runs it, once for each pipeline you want to test. A draft that fails a check is thrown away and the script tries another seed.
 
 Try it (needs Anthropic credentials: `ant auth login`, or set `ANTHROPIC_API_KEY` in `.env`):
 
@@ -34,17 +47,22 @@ uv run ragulation eval run --pipeline oracle --limit 5  # a cheap first try of t
 
 ## 2. The files
 
-| File | What it does | Node analogy |
+The files are listed in the order they're used: first the ones that **make** the exam, then the ones that **run** it, then the shared ones.
+
+| File | What it does, in plain words | Node analogy |
 |---|---|---|
-| `eval/gold.py` | The Gold set's file format, fingerprints, load/save, the Corpus check | zod schemas + a small repository |
-| `eval/generate.py` | Picks seeds, drafts questions with Opus, runs the four checks | a script with a worker pool |
-| `eval/scoring.py` | Strict and Article-level citation scores | pure utility functions |
-| `eval/judge.py` | The LLM Judge: correctness and Faithfulness | a service wrapping an API |
-| `eval/runner.py` | Runs one pipeline over the Gold set, scores everything, sums it up | the test runner |
-| `eval/results.py` | The results file format, Markdown table | a report formatter |
-| `eval/pipelines.py` | The `oracle` and `abstain` test pipelines, and the name → pipeline registry | a plugin map |
-| `llm.py` | Now also: price table, `track_usage()`, the usage callback | middleware that counts tokens |
-| `cli.py` | `ragulation eval generate` / `run` | commander.js sub-commands |
+| **Making the exam** (`eval generate`) | | |
+| `eval/gold.py` | Defines what one question looks like (question, reference answer, Units to cite) and saves/loads the 50 questions in `evals/gold/gold.json`. Also stores a fingerprint of each Unit's text and a Corpus hash, so `eval run` refuses to start if the law text has changed. | zod schemas + a `save()` / `load()` module |
+| `eval/generate.py` | Writes the 50 questions: picks starting Units ("seeds") from the Corpus, asks Opus for a question about them, and throws away any draft that fails the four checks. Drafts 10 at a time. | a script using `p-limit(10)` |
+| **Running the exam** (`eval run`) | | |
+| `eval/runner.py` | Gives every question to one pipeline, scores each answer, times it, counts its cost, and adds up the totals. | Jest running all tests and printing a summary |
+| `eval/scoring.py` | Checks the citations: compares the Units the pipeline cited with the Units it should have cited. Gives a Strict score (exact Unit) and an Article-level score (right Article is enough). No LLM involved. | pure functions like `compare(cited, expected)` |
+| `eval/judge.py` | Checks the answer with Haiku: does it reach the same conclusion as the reference answer (Correctness), and is every claim backed by the cited text (Faithfulness)? | a service class wrapping an API call |
+| `eval/results.py` | Saves the Run as JSON (for code) and a Markdown table (for people) in `evals/results/<pipeline>/`. | a report formatter |
+| `eval/pipelines.py` | Two fake pipelines to test the harness itself: `oracle` always gives the reference answer (should score perfectly), `abstain` always says "I don't know" (should score only on Unanswerable questions). Also maps each name to its pipeline so the CLI can find it. | a plugin map `{ oracle: ..., abstain: ... }` |
+| **Shared** | | |
+| `llm.py` | Now also counts tokens and cost. Wrap code in `with track_usage() as tracker:` and `tracker.cost_usd` tells you what it cost. Pipelines don't have to do anything. | middleware that counts every request |
+| `cli.py` | Adds `ragulation eval generate` and `ragulation eval run`, and loads `.env` on startup. | commander.js sub-commands |
 
 ---
 
@@ -153,6 +171,14 @@ usage.input_tokens, usage.cost_usd
 - Thread pools don't inherit a `ContextVar`. The generator therefore submits each task with `copy_context().run(...)`, so drafting threads still report to the caller's tracker. A Phase 3 pipeline that uses its own threads must do the same, or use LangChain's `.batch()`, which already does.
 
 The harness also times each `answer()` call itself and overwrites the pipeline's `answer.usage` (tokens, cost and latency) with what it measured. A pipeline can't under-report its own time.
+
+### When a model call fails
+
+LangChain turns every provider's errors into its own classes (`ModelAuthenticationError`, `ModelConnectionError`, ...), so `llm.py` can recognise them without importing the Anthropic SDK:
+
+- `is_credentials_error(error)` is true when the API key is missing, empty or rejected. The runner normally records an error and moves on to the next question, but a bad key would fail all 50 questions the same way. So for this error it stops the Run at once instead of writing a report full of zeros.
+- `describe_model_error(error)` turns the error into one plain sentence. `cli.py` wraps each command in `with _explain_model_errors():`, so you see `Error: The model API did not accept the API key ...` instead of a 400-line traceback. Any other exception is a bug in our code, so it still shows the full traceback.
+- An empty key is a special case. The HTTP client refuses to send the header `Authorization: Bearer ` with nothing after it, so the error looks like a *connection* problem. `is_credentials_error` spots this by looking for "Bearer" in the error's cause chain. (`raise X from Y` stores Y as `X.__cause__`, like `new Error(msg, { cause })` in JS.)
 
 ---
 

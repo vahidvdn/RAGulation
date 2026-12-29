@@ -20,7 +20,7 @@ from ragulation.eval.results import ResultRow, RunResult, RunSummary, Scores
 from ragulation.eval.scoring import SCORING_VERSION, score_citations
 from ragulation.ingest.corpus import full_text
 from ragulation.ingest.models import Unit
-from ragulation.llm import UsageTracker, track_usage
+from ragulation.llm import UsageTracker, is_credentials_error, track_usage
 from ragulation.pipelines import Answer, Pipeline, Usage
 
 
@@ -62,7 +62,9 @@ def _answer(pipeline: Pipeline, question: GoldQuestion, clock: Callable[[], floa
         start = clock()
         try:
             answer = pipeline.answer(question.question)
-        except Exception as error:  # one bad question must not stop the Run
+        except Exception as error:  # one bad question must not stop the Run...
+            if is_credentials_error(error):
+                raise  # ...but a missing API key would fail every question the same way
             row.error = f"{type(error).__name__}: {error}"
         latency_s = clock() - start
 
@@ -129,6 +131,8 @@ def _judge_all(
                 # Nothing citable means nothing can be supported: no Judge call needed.
                 row.faithfulness = judge.faithfulness(row.answer, cited).score if cited else 0.0
             except Exception as error:
+                if is_credentials_error(error):
+                    raise  # stops the Run; `pool.map` re-raises it in the main thread
                 row.error = f"Judge failed: {type(error).__name__}: {error}"
                 # Count what couldn't be graded as 0. Leaving it None would drop
                 # the question from the averages and make a Judge outage look good.
