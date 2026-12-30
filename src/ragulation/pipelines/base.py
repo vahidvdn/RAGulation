@@ -23,6 +23,7 @@ class Citation(BaseModel):
 class Usage(BaseModel):
     input_tokens: int = 0
     output_tokens: int = 0
+    cost_usd: float = 0.0
     latency_s: float = 0.0
 
 
